@@ -93,32 +93,32 @@ a { color: inherit; }
 
 /* bento game cards */
 .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+/* Every game card uses the same frame: media (16:10) on top, then icon + title, tags, description, links. */
 .card {
-  position: relative; border-radius: 28px; overflow: hidden; min-height: 520px;
-  border: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column; justify-content: flex-end;
+  position: relative; border-radius: 28px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--bg2); display: flex; flex-direction: column;
   transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s;
 }
 .card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.2); }
-.card .media { position: absolute; inset: 0; }
+.card .media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); }
 .card .media img.cover { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
 .card:hover .media img.cover { transform: scale(1.05); }
-.card .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,0) 30%, rgba(11,10,18,0.75) 62%, rgba(11,10,18,0.97)); }
-.card.sp { background: radial-gradient(120% 70% at 50% 0%, #3a2346, #15111f 70%); }
-.card.sp .media { position: relative; inset: auto; flex: 1; display: flex; align-items: flex-start; }
-.card.sp .media::after { display: none; }
-.card.sp .toys { padding: 28px 28px 0; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.card.sp .media { background: radial-gradient(120% 90% at 50% 0%, #3a2346, #15111f 75%); display: flex; align-items: center; }
+.card.sp .toys { padding: 0 8%; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .card.sp .toys img { width: 100%; aspect-ratio: 1; border-radius: 22%; display: block; box-shadow: 0 10px 28px rgba(0,0,0,0.35); transition: transform .4s; }
 .card.sp:hover .toys img:nth-child(odd) { transform: translateY(-4px) rotate(-3deg); }
 .card.sp:hover .toys img:nth-child(even) { transform: translateY(4px) rotate(3deg); }
-.card .info { position: relative; padding: 30px; }
-.card .head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-.card .head img { width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255,255,255,0.15); }
-.card h3 { margin: 0; font-size: 30px; letter-spacing: -0.8px; font-weight: 800; }
+.card .info { position: relative; padding: 28px 30px 30px; display: flex; flex-direction: column; flex: 1; }
+.card .head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; height: 56px; }
+.card .head img { width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255,255,255,0.15); flex: none; }
+.card .head img.pixel { image-rendering: pixelated; }
+.card h3 { margin: 0; font-size: 30px; letter-spacing: -0.8px; font-weight: 800; line-height: 1; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .tag { font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #d6d2e4; border: 1px solid var(--line); }
 .tag.soon { background: rgba(255,107,139,0.16); color: #ff9db3; border-color: rgba(255,107,139,0.3); }
-.card p { margin: 0; color: #bfbad0; font-size: 15.5px; max-width: 460px; }
-.card .links { display: flex; gap: 16px; margin-top: 18px; font-size: 14px; font-weight: 600; }
+.card .tags { min-height: 28px; }
+.card p { margin: 0; color: #bfbad0; font-size: 15.5px; }
+.card .links { display: flex; gap: 16px; margin-top: auto; padding-top: 20px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .card .links a { color: var(--muted); text-decoration: none; }
 .card .links a:hover { color: var(--text); }
 
@@ -158,7 +158,6 @@ a { color: inherit; }
   .hero .grid { grid-template-columns: 1fr; gap: 40px; }
   .stack { max-width: 340px; margin: 0 auto; }
   .bento, .pillars { grid-template-columns: 1fr; }
-  .card { min-height: 460px; }
   .sec { padding: 88px 0; }
 }
 @media (max-width: 520px) {

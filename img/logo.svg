@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="HH Games">
-  <!-- Pixel "Double H": two H's fused into one glyph that shares the middle stem. 21x21 grid. -->
+  <!-- Pixel "Double H": two H's fused into one glyph that shares the middle stem.
+       Short stems make it squat, like a ruler. 21x21 grid. -->
   <g fill="#000000">
     <rect x="2" y="0" width="17" height="21"/>
     <rect x="1" y="1" width="19" height="19"/>
     <rect x="0" y="2" width="21" height="17"/>
   </g>
   <g fill="#ffffff">
-    <rect x="3" y="4" width="3" height="13"/>
-    <rect x="9" y="4" width="3" height="13"/>
-    <rect x="15" y="4" width="3" height="13"/>
+    <rect x="3" y="6" width="3" height="9"/>
+    <rect x="9" y="6" width="3" height="9"/>
+    <rect x="15" y="6" width="3" height="9"/>
     <rect x="6" y="9" width="3" height="3"/>
     <rect x="12" y="9" width="3" height="3"/>
   </g>
