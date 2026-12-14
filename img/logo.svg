@@ -1,12 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="HH Games">
-  <rect width="64" height="64" rx="16" fill="#1f1b2e"/>
-  <g fill="#ffffff">
-    <rect x="9" y="18" width="6" height="28" rx="1.5"/>
-    <rect x="23" y="18" width="6" height="28" rx="1.5"/>
-    <rect x="9" y="29" width="20" height="6"/>
-    <rect x="35" y="18" width="6" height="28" rx="1.5"/>
-    <rect x="49" y="18" width="6" height="28" rx="1.5"/>
-    <rect x="35" y="29" width="20" height="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="HH Games">
+  <!-- Pixel "Double H": two H's fused into one glyph that shares the middle stem. 21x21 grid. -->
+  <!-- badge with stepped pixel corners -->
+  <g fill="#262262">
+    <rect x="2" y="0" width="17" height="21"/>
+    <rect x="1" y="1" width="19" height="19"/>
+    <rect x="0" y="2" width="21" height="17"/>
   </g>
-  <circle cx="52" cy="12" r="4" fill="#ff6b8b"/>
+  <!-- drop shadow (1px down-right) -->
+  <g fill="#0f0d2e">
+    <rect x="4" y="5" width="3" height="13"/>
+    <rect x="10" y="5" width="3" height="13"/>
+    <rect x="16" y="5" width="3" height="13"/>
+    <rect x="7" y="10" width="3" height="3"/>
+    <rect x="13" y="10" width="3" height="3"/>
+  </g>
+  <!-- gold body: three stems, two crossbars -->
+  <g fill="#ffc53d">
+    <rect x="3" y="4" width="3" height="13"/>
+    <rect x="9" y="4" width="3" height="13"/>
+    <rect x="15" y="4" width="3" height="13"/>
+    <rect x="6" y="9" width="3" height="3"/>
+    <rect x="12" y="9" width="3" height="3"/>
+  </g>
+  <!-- light edge (top-left) -->
+  <g fill="#fff0a3">
+    <rect x="3" y="4" width="1" height="13"/>
+    <rect x="9" y="4" width="1" height="5"/>
+    <rect x="9" y="12" width="1" height="5"/>
+    <rect x="15" y="4" width="1" height="5"/>
+    <rect x="15" y="12" width="1" height="5"/>
+    <rect x="3" y="4" width="3" height="1"/>
+    <rect x="9" y="4" width="3" height="1"/>
+    <rect x="15" y="4" width="3" height="1"/>
+    <rect x="6" y="9" width="3" height="1"/>
+    <rect x="12" y="9" width="3" height="1"/>
+  </g>
+  <!-- dark edge (bottom-right) -->
+  <g fill="#e0861f">
+    <rect x="5" y="5" width="1" height="4"/>
+    <rect x="5" y="12" width="1" height="5"/>
+    <rect x="11" y="5" width="1" height="4"/>
+    <rect x="11" y="12" width="1" height="5"/>
+    <rect x="17" y="5" width="1" height="12"/>
+    <rect x="3" y="16" width="3" height="1"/>
+    <rect x="9" y="16" width="3" height="1"/>
+    <rect x="15" y="16" width="3" height="1"/>
+    <rect x="6" y="11" width="3" height="1"/>
+    <rect x="12" y="11" width="3" height="1"/>
+  </g>
+  <!-- pink pixel spark -->
+  <rect x="18" y="1" width="1" height="1" fill="#ff6b8b"/>
+  <rect x="17" y="1" width="1" height="1" fill="#ff9db3"/>
+  <rect x="18" y="2" width="1" height="1" fill="#e0476b"/>
 </svg>
