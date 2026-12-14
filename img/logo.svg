@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" shape-rendering="crispEdges" role="img" aria-label="HH Games">
-  <!-- Pixel "Double H": two H's fused into one glyph that shares the middle stem.
-       Thin 2px strokes, short stems (ruler-like). 20x20 grid, 3px side margins. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" shape-rendering="crispEdges" role="img" aria-label="HH Games">
+  <!-- Pixel "Double H" chosen by the user in the draft hub logo editor (2026-12-14):
+       side stems 4px, middle stem 2px, crossbars 2px, stem height 8px, crossbar segment 12px. 42x42 grid. -->
   <g fill="#000000">
-    <rect x="2" y="0" width="16" height="20"/>
-    <rect x="1" y="1" width="18" height="18"/>
-    <rect x="0" y="2" width="20" height="16"/>
+    <rect x="2" y="0" width="38" height="42"/>
+    <rect x="1" y="1" width="40" height="40"/>
+    <rect x="0" y="2" width="42" height="38"/>
   </g>
   <g fill="#ffffff">
-    <rect x="3" y="6" width="2" height="8"/>
-    <rect x="9" y="6" width="2" height="8"/>
-    <rect x="15" y="6" width="2" height="8"/>
-    <rect x="5" y="9" width="4" height="2"/>
-    <rect x="11" y="9" width="4" height="2"/>
+    <rect x="4" y="17" width="4" height="8"/>
+    <rect x="20" y="17" width="2" height="8"/>
+    <rect x="34" y="17" width="4" height="8"/>
+    <rect x="8" y="20" width="12" height="2"/>
+    <rect x="22" y="20" width="12" height="2"/>
   </g>
 </svg>
