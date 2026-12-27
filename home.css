@@ -118,6 +118,10 @@ a { color: inherit; }
 .tag.soon { background: rgba(255,107,139,0.16); color: #ff9db3; border-color: rgba(255,107,139,0.3); }
 .card .tags { min-height: 28px; }
 .card p { margin: 0; color: #bfbad0; font-size: 15.5px; }
+.tag.test { background: rgba(94,214,160,0.16); color: #8ce8bf; border-color: rgba(94,214,160,0.3); }
+.card .join { margin-top: 20px; }
+.card .join small { display: block; margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+.card .join small a { color: var(--text); }
 .card .links { display: flex; gap: 16px; margin-top: auto; padding-top: 20px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .card .links a { color: var(--muted); text-decoration: none; }
 .card .links a:hover { color: var(--text); }
