@@ -16,14 +16,14 @@
 
 <article id="en" lang="en">
 <h1>Squishy Pop Privacy Policy</h1>
-<p class="meta">Effective date: December 23, 2026 · Applies to the Android app “Squishy Pop” (package <code>com.slimeking.mallang</code>)</p>
+<p class="meta">Effective date: December 27, 2026 · Applies to the Android app “Squishy Pop” (package <code>com.slimeking.mallang</code>)</p>
 
 <p>Squishy Pop is a casual toy and mini-game app made by HH Games (“we”, “us”). The app is designed for children and families. This policy explains what information is processed when you or your child use the app, why, and what choices you have.</p>
 
 <div class="summary">
 <strong>In short</strong>
 <ul>
-  <li>You can use the app without an account. Signing in is optional and is offered only to a parent, behind a parent check, when buying the ad-free pass — only to keep the purchase record if you change phones. We do not ask for names, phone numbers, photos, contacts, or precise location.</li>
+  <li>You can use the app without an account. Signing in with Google is optional and is offered only behind a parent check, in Settings (“Link account”) or when buying the ad-free pass. <strong>Buying the pass requires signing in</strong>, because the pass belongs to the account. We do not ask for names, phone numbers, contacts, or precise location. Photos you add to decorate a toy stay on the device.</li>
   <li>Ads are shown as child-directed, rated G, and are <strong>not personalized</strong>. The app does not access the device advertising ID.</li>
   <li>We use Google Firebase Analytics to learn which toys and games are used, so we can improve the app. Advertising ID collection, Android ID collection and ad personalization are turned off.</li>
   <li>Purchases are handled entirely by Google Play, behind a parent check. The “28-day ad-free pass” is paid once and is <strong>never renewed or charged automatically</strong>. We never see payment card details.</li>
@@ -31,7 +31,8 @@
 </div>
 
 <h2>1. Information stored on the device, and feedback</h2>
-<p>The app saves settings (such as language and sound), best scores, unlocked items and a local usage tally on the device. This data is not sent to us (unless a parent signs in — see section 4) and is deleted when the app is uninstalled or its data is cleared.</p>
+<p>The app saves settings (such as language and sound), best scores, unlocked items, toy decorations and a local usage tally (including when the app was last used) on the device. If a parent signs in, it also saves the account identifier and sign-in method. This data is not sent to us, except for the usage statistics described in section 2 and, after sign-in, the progress described in section 4. It is deleted when the app is uninstalled or its data is cleared.</p>
+<p><strong>Photos for decorating.</strong> You can choose to add up to three photos to a toy, either from the system photo picker or by taking one with the phone’s camera app. The app receives only the photos you pick or take. It saves a smaller copy without location or other metadata in its own storage on the device. We never receive these photos. If you share a picture of a decorated toy, the photo is part of that picture (see section 5).</p>
 <p><strong>Send feedback.</strong> If you choose to send feedback, a toy request or a bug report from the app, we receive the text you write together with its category, the toy and screen it was sent from, the app language, app version and platform. Before sending, the app removes email addresses, phone numbers, web links, long numbers and @handles from the text. Feedback is not linked to an account or a device identifier, is stored in Google Cloud Firestore, and is used only to answer and improve the app. It is kept for up to 24 months.</p>
 
 <h2>2. Analytics (Google Firebase Analytics)</h2>
@@ -39,8 +40,9 @@
 <ul>
   <li>Screens viewed and time spent on them; which toys, designs and colors are used; touch gestures counted per toy (not touch positions).</li>
   <li>Mini-game starts and ends, scores, play time and best scores.</li>
-  <li>Whether the share button was used and which app was chosen (never the shared image itself), language changes, and when a full-screen ad was shown.</li>
-  <li>Counts of steps in the “Remove Ads” screen (opened, parent check passed or failed, purchase completed, canceled or failed, sign-in method chosen and whether sign-in succeeded — never the account itself), whether ads loaded successfully, and whether the device has an active ad-free pass.</li>
+  <li>Whether the share button was used and which app was chosen (never the shared image itself), language changes, that feedback was sent and its category, and when a full-screen ad was shown.</li>
+  <li>When the app is opened again after 7 or more days, how many days have passed since it was last used.</li>
+  <li>Counts of steps in the “Remove Ads” and “Link account” screens (opened, parent check passed or failed, purchase completed, canceled or failed, sign-in method chosen and whether sign-in succeeded, sign-out and account deletion — never the account itself), whether ads loaded successfully, and whether the device has an active ad-free pass.</li>
 </ul>
 <p>Firebase also automatically records technical information: a random app-instance identifier, app version, device model, operating-system version, language, and an approximate country or region derived from the IP address. We have <strong>disabled</strong> collection of the advertising ID and the Android ID (SSAID), and disabled ad-personalization signals. We use analytics only for the internal operation and improvement of the app, not to build profiles of users or for behavioral advertising. Analytics data is retained for up to 14 months.</p>
 
@@ -49,20 +51,25 @@
 <p>To deliver contextual ads, limit how often an ad is shown, measure ads and prevent fraud, Google may process information such as the IP address, device and app information, and ad interactions. In the European Economic Area, the United Kingdom and Switzerland, a Google consent message may be shown, and “Ad privacy options” in the app’s settings lets you review that choice. See <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from apps that use its services</a>.</p>
 
 <h2>4. Ad-free pass (Google Play Billing) and optional sign-in</h2>
-<p>An optional “28-day ad-free pass” is available behind a parent check. It is paid once, lasts 28 days and is not renewed or charged automatically; buying it again adds another 28 days. Payment is processed by Google Play under Google’s terms and privacy policy. The app receives the purchase token and purchase time needed to turn ads off and calculate the end date; we never receive card or billing details.</p>
-<p><strong>Optional sign-in (parents only).</strong> When buying the pass, a parent may choose to sign in with Google so that the purchase record is kept when changing phones. Signing in is never required to use the app or to buy the pass. Sign-in is handled by Google Firebase Authentication. We receive:</p>
+<p>An optional “28-day ad-free pass” is available behind a parent check. It may not be on sale yet in every version of the app. It is paid once, lasts 28 days and is not renewed or charged automatically; buying it again adds another 28 days. Payment is processed by Google Play under Google’s terms and privacy policy. <strong>Buying the pass requires signing in</strong>, and the pass belongs to the account you are signed in with, not to the phone. The app attaches a one-way hash of the account identifier (not your email or name) to the Google Play purchase and sends the purchase token to our server on Google Firebase, which checks the purchase with Google Play and records the end date. We never receive card or billing details.</p>
+<p><strong>Optional sign-in (parents only).</strong> After the parent check, a parent can sign in with Google in Settings (“Link account”) or when buying the pass. Signing in is not required to play, but it is required to buy, restore or use the pass. Sign-in is handled by Google Firebase Authentication. We receive:</p>
 <ul>
   <li>an account identifier (a Firebase user ID and the Google account ID), and the sign-in method used;</li>
   <li>the email address linked to the Google account. We do not use email for marketing.</li>
   <li>the account name (and profile picture link), if Google shares it. The sign-in service stores it with the account; the app does not show or use it.</li>
 </ul>
-<p>We use this only to store the purchase record — the pass end date, the most recent purchase tokens and times, the time of the last update and the platform — in Google Cloud Firestore, linked to that account ID, so the pass can be restored on another phone. While signed in, the app also saves your mini-game best scores and the items you unlocked to the same account, so they can be restored on another phone. No name or email is stored with this progress. Only the signed-in account can read or change its own records. The record is kept while the account is in use; you can sign out at any time in the purchase screen, and you can ask us to delete the account, its purchase record and its saved progress at any time — see <a href="delete-account.html">How to delete your account and data</a>. We delete it within 30 days of the request.</p>
+<p>We use this only to provide the pass and to keep your progress. In Google Cloud Firestore, linked to that account ID, we store:</p>
+<ul>
+  <li><strong>Pass record:</strong> the pass end date (including any free period we give), the most recent purchase tokens with their end dates and hashes, the time of the last update and the platform. The app does not save the pass on the phone. It reads the pass from the account, so an internet connection is needed when the app starts.</li>
+  <li><strong>Progress:</strong> your mini-game best scores, the items you unlocked, the time of the last update and the platform, so they can be restored on another phone. No name or email is stored with it.</li>
+</ul>
+<p>Only the signed-in account can read or delete its own records. The app can update the progress, but only our server and we can change the pass record. You can sign out at any time in Settings → “Link account”; the pass then stops on that phone until you sign in again. You can also delete the account there (“Delete account”). This immediately deletes the account, its pass record and its saved progress, and <strong>any remaining pass time is lost</strong>. If you ask us by email instead, we delete them within 30 days. See <a href="delete-account.html">How to delete your account and data</a>.</p>
 
 <h2>5. Sharing</h2>
-<p>If you tap share, the app creates a screenshot on the device and hands it to the app you choose through Android’s sharing feature. We do not upload or keep the image.</p>
+<p>If you tap share, the app creates a screenshot on the device and hands it to the app you choose through Android’s sharing feature. If the toy is decorated with a photo, that photo is part of the shared image. We do not upload or keep the image.</p>
 
 <h2>6. Device permissions</h2>
-<p>The app uses internet access (for ads and analytics) and vibration (for touch feedback). It does not use the camera, microphone, location, contacts or files outside the app.</p>
+<p>The app uses internet access (for ads and analytics) and vibration (for touch feedback). It does not request permission to use the camera, microphone, location, contacts or your photo library. Decorating photos come only from the system photo picker or the phone’s own camera app, when you choose to add one.</p>
 
 <h2>7. Children’s privacy</h2>
 <p>The app is intended for a general audience that includes children under 13. We do not knowingly collect personal information from children such as names, email addresses or location. The persistent identifiers described above are used only to support the internal operations of the app (analytics, contextual ads, frequency capping, fraud prevention and security). Parents can contact us at any time to ask about or request deletion of data related to their child.</p>
@@ -79,12 +86,12 @@
 <ul>
   <li>Uninstalling the app deletes all data stored on the device.</li>
   <li>You may contact us to access or delete analytics data related to your device, or to exercise rights you have under laws such as the GDPR, COPPA, the CCPA or the Korean Personal Information Protection Act. Because we do not know who you are, we may ask for information that helps us locate the data.</li>
-  <li>Buying the 28-day ad-free pass stops all ads in the app for 28 days. It is not renewed automatically.</li>
-  <li>If you signed in, you can sign out in the purchase screen, and you can ask us to delete the account and its data, or only some of the data, at any time: <a href="delete-account.html">How to delete your account and data</a>.</li>
+  <li>Buying the 28-day ad-free pass stops all ads for 28 days while you are signed in to that account. It is not renewed automatically.</li>
+  <li>If you signed in, you can sign out or delete the account in Settings → “Link account” at any time. You can also ask us to delete the account and its data, or only some of the data: <a href="delete-account.html">How to delete your account and data</a>.</li>
 </ul>
 
 <h2>10. Security and retention</h2>
-<p>Data sent to Google is encrypted in transit. Analytics data is kept for up to 14 months and then deleted automatically. A purchase record and saved progress linked to a signed-in account are kept until you ask us to delete them. Feedback is kept for up to 24 months. Local data stays on the device until the app is removed.</p>
+<p>Data sent to Google is encrypted in transit. Analytics data is kept for up to 14 months and then deleted automatically. A pass record and saved progress linked to a signed-in account are kept until you delete the account or ask us to delete them. Feedback is kept for up to 24 months. Local data stays on the device until the app is removed.</p>
 
 <h2>11. Changes</h2>
 <p>We may update this policy. The new version will be posted on this page with a new effective date. Significant changes will also be noted in the app’s store listing.</p>
@@ -95,14 +102,14 @@
 
 <article id="ko" lang="ko">
 <h1>Squishy Pop 개인정보처리방침</h1>
-<p class="meta">시행일: 2026년 12월 23일 · 적용 대상: Android 앱 “Squishy Pop”(패키지 <code>com.slimeking.mallang</code>)</p>
+<p class="meta">시행일: 2026년 12월 27일 · 적용 대상: Android 앱 “Squishy Pop”(패키지 <code>com.slimeking.mallang</code>)</p>
 
 <p>HH Games(이하 “운영자”)는 어린이와 가족을 위한 장난감·미니게임 앱 “Squishy Pop”(이하 “앱”)을 제공합니다. 이 방침은 앱 이용 시 처리되는 정보와 그 목적, 이용자의 권리를 설명합니다.</p>
 
 <div class="summary">
 <strong>요약</strong>
 <ul>
-  <li>회원가입 없이 쓸 수 있습니다. 로그인은 선택이며, 보호자 확인을 거쳐 “광고 없는 28일 이용권”을 살 때만 폰을 바꿔도 결제 기록을 유지하기 위해 권유합니다. 이름·전화번호·사진·연락처·정밀 위치를 요구하지 않습니다.</li>
+  <li>회원가입 없이 쓸 수 있습니다. Google 로그인은 선택이며, 보호자 확인을 거친 뒤 설정의 “계정 연동”이나 “광고 없는 28일 이용권” 구매 화면에서만 할 수 있습니다. 이용권은 계정에 속하므로 <strong>이용권을 사려면 로그인이 필요합니다</strong>. 이름·전화번호·연락처·정밀 위치를 요구하지 않습니다. 장난감을 꾸미려고 넣은 사진은 기기에만 저장됩니다.</li>
   <li>광고는 아동 대상·G 등급의 <strong>비개인화 광고</strong>만 표시하며, 앱은 기기의 광고 ID에 접근하지 않습니다.</li>
   <li>앱 개선을 위해 Google Firebase 애널리틱스로 이용 통계를 수집합니다. 광고 ID·Android ID 수집과 광고 개인화는 꺼져 있습니다.</li>
   <li>결제는 보호자 확인을 거쳐 Google Play가 모두 처리하며, 운영자는 카드 정보를 받지 않습니다. 28일 이용권은 한 번 결제하는 상품으로 <strong>자동 갱신·자동 결제가 없습니다</strong>.</li>
@@ -112,15 +119,17 @@
 <h2>1. 처리하는 정보의 항목과 목적</h2>
 <table>
   <tr><th>구분</th><th>항목</th><th>목적</th></tr>
-  <tr><td>기기 내 저장</td><td>설정(언어·소리), 최고 점수, 해금 항목, 로컬 이용 집계</td><td>앱 기능 제공. 운영자에게 전송되지 않음(로그인한 경우 아래 “게임 진행 기록”은 계정에 저장)</td></tr>
-  <tr><td>이용 통계<br>(Firebase 애널리틱스)</td><td>본 화면과 머문 시간, 사용한 장난감·디자인·색, 장난감별 터치 동작 횟수(터치 위치 제외), 미니게임 시작·종료·점수·플레이 시간·최고 점수, 공유 버튼 사용 여부와 선택한 앱(공유 이미지는 제외), 언어 변경, 전면 광고 표시 시점, “광고 제거” 화면의 단계별 횟수(열기·보호자 확인 통과/실패·구매 완료/취소/실패, 고른 로그인 방법과 성공 여부 — 계정 정보는 제외)와 광고 로드 성공 여부·이용권 여부,자동 수집 정보(무작위 앱 인스턴스 ID, 앱 버전, 기기 모델, OS 버전, 언어, IP 기반 대략적 국가·지역)</td><td>앱 이용 분석, 오류 수정, 서비스 개선</td></tr>
+  <tr><td>기기 내 저장</td><td>설정(언어·소리), 최고 점수, 해금 항목, 장난감 꾸미기, 로컬 이용 집계(마지막 이용 시각 포함), 로그인한 경우 계정 식별자·로그인 방법</td><td>앱 기능 제공. 아래 “이용 통계”와 로그인한 경우의 “게임 진행 기록”을 빼고는 운영자에게 전송되지 않음</td></tr>
+  <tr><td>꾸미기 사진<br>(이용자가 넣은 경우만)</td><td>시스템 사진 선택기에서 고르거나 휴대폰 카메라 앱으로 찍은 사진(장난감마다 최대 3장). 위치 등 부가 정보를 뺀 축소본을 기기 안 앱 저장 공간에 저장</td><td>장난감 꾸미기. 운영자에게 전송되지 않음</td></tr>
+  <tr><td>이용 통계<br>(Firebase 애널리틱스)</td><td>본 화면과 머문 시간, 사용한 장난감·디자인·색, 장난감별 터치 동작 횟수(터치 위치 제외), 미니게임 시작·종료·점수·플레이 시간·최고 점수, 공유 버튼 사용 여부와 선택한 앱(공유 이미지는 제외), 언어 변경, 의견을 보낸 사실과 그 종류, 전면 광고 표시 시점, 7일 이상 지나 앱을 다시 연 경우 마지막 이용 뒤 지난 일수, “광고 제거”·“계정 연동” 화면의 단계별 횟수(열기·보호자 확인 통과/실패·구매 완료/취소/실패, 고른 로그인 방법과 성공 여부, 로그아웃·계정 삭제 — 계정 정보는 제외)와 광고 로드 성공 여부·이용권 여부, 자동 수집 정보(무작위 앱 인스턴스 ID, 앱 버전, 기기 모델, OS 버전, 언어, IP 기반 대략적 국가·지역)</td><td>앱 이용 분석, 오류 수정, 서비스 개선</td></tr>
   <tr><td>광고<br>(Google AdMob)</td><td>IP 주소, 기기·앱 정보, 광고 상호작용</td><td>문맥 기반 광고 제공, 노출 빈도 제한, 광고 측정, 부정행위 방지</td></tr>
-  <tr><td>28일 이용권 결제<br>(Google Play 결제)</td><td>구매 토큰·구매 시각(결제 정보는 Google이 처리)</td><td>광고 제거 기능 제공, 이용 기간 계산</td></tr>
-  <tr><td>선택 로그인<br>(Firebase 인증: Google)</td><td>계정 식별자(Firebase 사용자 ID·Google 계정 ID), 로그인 방법, Google이 넘겨 주는 경우 이메일 주소와 계정 이름·프로필 사진 링크(로그인 서비스가 계정과 함께 저장, 앱에서는 사용하지 않음)</td><td>결제 기록 보관·다른 기기에서 복원</td></tr>
-  <tr><td>결제 기록<br>(Cloud Firestore)</td><td>로그인 계정 ID에 연결된 이용권 만료일, 최근 구매 토큰·시각, 마지막 갱신 시각, 플랫폼</td><td>결제 기록 보관·다른 기기에서 복원</td></tr>
-  <tr><td>게임 진행 기록<br>(Cloud Firestore, 로그인한 경우만)</td><td>로그인 계정 ID에 연결된 미니게임 최고 기록, 해금한 항목(이름·이메일 없음)</td><td>다른 기기에서 진행 상황 복원</td></tr>
+  <tr><td>28일 이용권 결제<br>(Google Play 결제)</td><td>구매 토큰, 구매에 붙이는 계정 식별자의 단방향 해시(이메일·이름 아님). 카드 등 결제 정보는 Google이 처리</td><td>운영자의 Firebase 서버에서 Google Play에 구매를 확인하고 이용 기간 계산. 구매에는 로그인이 필요하며, 앱 버전에 따라 아직 판매하지 않을 수 있음</td></tr>
+  <tr><td>선택 로그인<br>(Firebase 인증: Google)</td><td>계정 식별자(Firebase 사용자 ID·Google 계정 ID), 로그인 방법, Google이 넘겨 주는 경우 이메일 주소와 계정 이름·프로필 사진 링크(로그인 서비스가 계정과 함께 저장, 앱에서는 사용하지 않음)</td><td>이용권 구매·복원·이용, 게임 진행 기록 보관</td></tr>
+  <tr><td>이용권 기록<br>(Cloud Firestore, 로그인한 경우만)</td><td>로그인 계정 ID에 연결된 이용권 만료일(무료로 드린 기간 포함), 최근 구매 토큰과 그 만료일·해시, 마지막 갱신 시각, 플랫폼</td><td>이용권 제공·다른 기기에서 복원</td></tr>
+  <tr><td>게임 진행 기록<br>(Cloud Firestore, 로그인한 경우만)</td><td>로그인 계정 ID에 연결된 미니게임 최고 기록, 해금한 항목, 마지막 갱신 시각, 플랫폼(이름·이메일 없음)</td><td>다른 기기에서 진행 상황 복원</td></tr>
   <tr><td>의견 보내기<br>(Cloud Firestore, 이용자가 보낸 경우만)</td><td>작성한 글(이메일·전화번호·링크·긴 숫자·@아이디는 보내기 전에 자동 삭제), 종류, 보낸 장난감·화면, 앱 언어·버전·플랫폼(계정·기기 식별자 없음)</td><td>문의 응대, 앱 개선</td></tr>
 </table>
+<p>이용권은 휴대폰이 아니라 <strong>로그인한 계정</strong>에 속합니다. 앱은 이용권을 휴대폰에 저장하지 않고 계정에서 읽으므로 앱을 켤 때 인터넷 연결이 필요하며, 로그아웃하면 다시 로그인할 때까지 그 휴대폰에서 이용권이 꺼집니다. 계정에 저장된 기록은 로그인한 본인만 읽거나 삭제할 수 있고, 이용권 기록의 내용은 운영자와 운영자 서버만 바꿀 수 있습니다.</p>
 <p>운영자는 광고 ID와 Android ID(SSAID) 수집, 광고 개인화 신호를 <strong>꺼 두었습니다</strong>. 모든 광고 요청은 아동 대상(COPPA)·동의 연령 미만으로 표시되며, 광고 등급은 G로 제한되고 관심 기반 광고·리마케팅을 하지 않습니다. 유럽경제지역·영국·스위스에서는 Google 동의 안내가 표시될 수 있고, 앱 설정의 “광고 개인정보 설정”에서 선택을 다시 확인할 수 있습니다.</p>
 
 <h2>2. 보유 및 이용 기간, 파기</h2>
@@ -128,28 +137,28 @@
   <li>이용 통계: 최대 14개월 보관 후 자동 삭제됩니다.</li>
   <li>기기 내 정보: 앱을 삭제하거나 앱 데이터를 지우면 즉시 삭제됩니다.</li>
   <li>광고·결제 관련 정보: Google의 정책에 따른 기간 동안 보관됩니다.</li>
-  <li>로그인 계정, 결제 기록, 게임 진행 기록: 삭제를 요청할 때까지 보관하며, 요청을 받으면 30일 안에 삭제합니다. 결제 화면에서 언제든 로그아웃할 수 있습니다. 삭제 방법: <a href="delete-account.html#ko">계정·데이터 삭제 안내</a>.</li>
+  <li>로그인 계정, 이용권 기록, 게임 진행 기록: 계정을 삭제하거나 삭제를 요청할 때까지 보관합니다. 앱의 설정 → “계정 연동” → “계정 삭제”를 이용하면 바로 삭제되고, 이메일로 요청하면 30일 안에 삭제합니다. 계정을 삭제하면 <strong>남은 이용권도 함께 사라집니다</strong>. 로그아웃은 “계정 연동”에서 언제든 할 수 있습니다. 삭제 방법: <a href="delete-account.html#ko">계정·데이터 삭제 안내</a>.</li>
   <li>의견 보내기: 최대 24개월 보관 후 삭제합니다.</li>
 </ul>
 
 <h2>3. 처리 위탁 및 국외 이전</h2>
 <table>
   <tr><th>받는 자</th><th>이전 국가</th><th>이전 항목</th><th>목적</th><th>이전 시기·방법</th></tr>
-  <tr><td>Google LLC<br>(Firebase, AdMob, Google Play)</td><td>미국 등 Google 서버 소재국</td><td>위 1항의 이용 통계·광고·결제·로그인·결제 기록 정보</td><td>이용 분석, 광고 제공, 결제 처리, 로그인·결제 기록 보관</td><td>앱 이용 시 네트워크를 통해 암호화 전송</td></tr>
+  <tr><td>Google LLC<br>(Firebase, AdMob, Google Play)</td><td>미국 등 Google 서버 소재국</td><td>위 1항의 이용 통계·광고·결제·로그인·이용권 기록·게임 진행 기록·의견 보내기 정보</td><td>이용 분석, 광고 제공, 결제 처리·확인, 로그인, 이용권·진행 기록·의견 보관</td><td>앱 이용 시 네트워크를 통해 암호화 전송</td></tr>
 </table>
 <p>Google의 개인정보처리방침: <a href="https://policies.google.com/privacy?hl=ko" rel="noopener">policies.google.com/privacy</a> · Firebase 개인정보 보호: <a href="https://firebase.google.com/support/privacy" rel="noopener">firebase.google.com/support/privacy</a>. 운영자는 개인정보를 판매하지 않습니다.</p>
 
 <h2>4. 공유 기능</h2>
-<p>공유 버튼을 누르면 기기에서 스크린샷을 만들어 Android 공유 기능으로 이용자가 고른 앱에 넘깁니다. 운영자는 이미지를 업로드하거나 보관하지 않습니다.</p>
+<p>공유 버튼을 누르면 기기에서 스크린샷을 만들어 Android 공유 기능으로 이용자가 고른 앱에 넘깁니다. 꾸미기 사진을 넣은 장난감이면 그 사진도 공유 이미지에 포함됩니다. 운영자는 이미지를 업로드하거나 보관하지 않습니다.</p>
 
 <h2>5. 기기 권한</h2>
-<p>인터넷(광고·통계)과 진동(터치 반응)만 사용합니다. 카메라·마이크·위치·연락처·앱 밖 파일에는 접근하지 않습니다.</p>
+<p>인터넷(광고·통계)과 진동(터치 반응)만 사용합니다. 카메라·마이크·위치·연락처·사진 보관함 권한은 요청하지 않습니다. 꾸미기 사진은 이용자가 직접 넣을 때만 시스템 사진 선택기나 휴대폰의 카메라 앱을 통해 받습니다.</p>
 
 <h2>6. 아동의 개인정보</h2>
 <p>앱은 만 13세(국내 만 14세) 미만 아동을 포함한 전체 이용가 앱입니다. 운영자는 아동의 이름·이메일·위치 등 개인정보를 수집하지 않으며, 위에 적은 기기 식별 정보는 앱 내부 운영(이용 분석, 문맥 광고, 빈도 제한, 부정행위 방지·보안)에만 사용합니다. 보호자는 언제든 아래 연락처로 자녀 관련 정보의 확인·삭제를 요청할 수 있습니다.</p>
 
 <h2>7. 이용자와 법정대리인의 권리</h2>
-<p>이용자와 법정대리인은 개인정보 열람·정정·삭제·처리정지를 요청할 수 있습니다. 로그인한 경우 계정과 관련 데이터 전체 또는 일부의 삭제를 요청할 수 있습니다(<a href="delete-account.html#ko">계정·데이터 삭제 안내</a>). 운영자는 이용자의 신원을 알지 못하므로, 해당 기기의 정보를 찾는 데 필요한 사항을 여쭐 수 있습니다. 요청은 지체 없이 처리합니다.</p>
+<p>이용자와 법정대리인은 개인정보 열람·정정·삭제·처리정지를 요청할 수 있습니다. 로그인한 경우 앱에서 계정을 직접 삭제할 수 있고, 계정과 관련 데이터 전체 또는 일부의 삭제를 요청할 수도 있습니다(<a href="delete-account.html#ko">계정·데이터 삭제 안내</a>). 운영자는 이용자의 신원을 알지 못하므로, 해당 기기의 정보를 찾는 데 필요한 사항을 여쭐 수 있습니다. 요청은 지체 없이 처리합니다.</p>
 
 <h2>8. 안전성 확보 조치</h2>
 <p>Google로 전송되는 정보는 전송 구간에서 암호화되며, 운영자는 통계 콘솔 접근 권한을 최소한으로 관리합니다.</p>
