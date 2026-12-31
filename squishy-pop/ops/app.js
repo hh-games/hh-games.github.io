@@ -180,7 +180,13 @@ function renderRanking() {
   if(state.timezone && state.timezone!=='Asia/Seoul') notes.push('GA4의 날짜 기준은 '+state.timezone+'입니다.');
   if(state.missing) notes.push('종류와 번호를 확인할 수 없는 선택 '+number(state.missing)+'회는 순위에서 제외했습니다.');
   $('rank-note').textContent=notes.join(' ');
-  if(!filtered.length) return empty(list,q?'검색 결과가 없습니다.':design?'이 기간에 디자인 번호별로 집계된 선택 기록이 없습니다.':'이 기간에 집계된 화면 조회가 없습니다.',design&&!q&&mode==='live');
+  if(!filtered.length) {
+    if(q) return empty(list,'검색 결과가 없습니다.');
+    if(!design) return empty(list,'이 기간에 집계된 화면 조회가 없습니다.');
+    const toy=labels.toy[kind] || '장난감';
+    return empty(list,'이 기간에 집계된 '+toy+' 디자인 선택 기록이 없습니다. '+
+      '앱 3.51부터 직접 고른 디자인을 집계합니다. 처음 반영되기까지 24~48시간이 걸릴 수 있습니다.');
+  }
   for(const r of filtered.slice(rankPage*6,rankPage*6+6)) {
     const drill=r.group==='toy' && mode!=='file';
     const row=el(drill?'button':'div','row'+(drill?' drill':''));
