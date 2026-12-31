@@ -49,6 +49,7 @@ h1{font-size:29px;line-height:1.4;letter-spacing:-.055em;font-weight:800}
 .banner .link{margin-left:auto;color:#563db6}
 .banner .link svg{width:16px;height:16px}
 #notice:not(:empty){margin-top:20px;background:#fff1da;color:#844306;padding:13px 17px;border-radius:12px}
+#notice .link{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:21px}
 .box,.panel{background:white;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:19px}
 .box{display:grid;text-align:left;grid-template-columns:auto 1fr;align-items:center;gap:8px 10px;padding:18px 21px;position:relative;overflow:hidden}

@@ -176,9 +176,9 @@ function renderRanking() {
   const notes=[];
   if(state.limited) notes.push('GA4에서 일부 데이터가 제한되거나 표본으로 집계되었습니다.');
   if(state.timezone && state.timezone!=='Asia/Seoul') notes.push('GA4의 날짜 기준은 '+state.timezone+'입니다.');
-  if(state.missing) notes.push('디자인 번호가 없는 '+number(state.missing)+'회는 제외했습니다.');
+  if(state.missing) notes.push('종류와 번호를 확인할 수 없는 선택 '+number(state.missing)+'회는 순위에서 제외했습니다.');
   $('rank-note').textContent=notes.join(' ');
-  if(!filtered.length) return empty(list,q?'검색 결과가 없습니다.':design?'이 기간에 디자인 번호별로 집계된 선택 기록이 없습니다.':'이 기간에 집계된 화면 조회가 없습니다.');
+  if(!filtered.length) return empty(list,q?'검색 결과가 없습니다.':design?'이 기간에 디자인 번호별로 집계된 선택 기록이 없습니다.':'이 기간에 집계된 화면 조회가 없습니다.',design&&!q&&mode==='live');
   for(const r of filtered.slice(rankPage*6,rankPage*6+6)) {
     const drill=r.group==='toy' && mode!=='file';
     const row=el(drill?'button':'div','row'+(drill?' drill':''));
@@ -353,7 +353,15 @@ $('connect').onclick=()=>{
   $('notice').textContent='';
   const failure=message=>{
     connecting=false;
-    if(serial===generation)$('notice').textContent=message;
+    if(serial===generation) {
+      const setup=el('button','link','주소와 권한 설정 보기');
+      setup.onclick=()=>{
+        $('setup').open=true;
+        $('guide').showModal();
+        $('client-link').focus();
+      };
+      $('notice').replaceChildren(message+' ',setup);
+    }
     render();
   };
   render();

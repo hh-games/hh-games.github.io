@@ -132,20 +132,34 @@ export async function selections(session, signal, dates) {
   if (!session.ga) throw new QueryError('애널리틱스 권한을 허용해야 디자인 선택 횟수가 표시됩니다.');
   const metadata = await request(ga + '/metadata',null,session,signal);
   const names = new Set(metadata.dimensions?.map(d=>d.apiName));
-  const dims = ['toy','design_index'].map(key => ['customEvent:'+key, 'customEvent:'+key+'[design_change]'].find(field=>names.has(field)));
-  if (dims.some(d=>!d)) {
-    throw new QueryError('GA4에 이벤트 범위의 toy와 design_index 맞춤 측정기준이 필요합니다. 등록 후 집계된 디자인 선택만 볼 수 있습니다.');
+  const dimension = key => ['customEvent:'+key, 'customEvent:'+key+'[design_change]'].find(field=>names.has(field));
+  const id = dimension('design_key');
+  const legacy = ['toy','design_index'].map(dimension);
+  const dims = id ? [id] : [];
+  if (legacy.every(Boolean)) dims.push(...legacy);
+  if (!dims.length) {
+    throw new QueryError('GA4에서 design_key를 이벤트 범위 맞춤 측정기준으로 등록하세요. 이 값을 보내는 앱 버전부터 집계됩니다.');
   }
   const result = await report(session,signal,dates,dims,'eventCount',
     {filter:{fieldName:'eventName',stringFilter:{matchType:'EXACT',value:'design_change'}}});
-  const rows = [];
+  // A single report keeps events with both representations from counting twice.
+  const totals = new Map();
   let missing = 0;
-  for (const [key,index,n] of result.rows) {
-    if (!['mallang','slime','wax'].includes(key)) continue;
-    if (!/^\d+$/.test(index)) { missing += n; continue; }
-    rows.push({group:key,key,index:Number(index),n});
+  for (const row of result.rows) {
+    const n = row.at(-1);
+    const match = id && /^(mallang|slime|wax)_(\d+)$/.exec(row[0]);
+    const key = match ? match[1] : row[id ? 1 : 0];
+    const index = match ? match[2] : row[id ? 2 : 1];
+    if (!['mallang','slime','wax'].includes(key) || !/^\d+$/.test(index)) {
+      missing += n;
+      continue;
+    }
+    const code = key + '_' + Number(index);
+    const entry = totals.get(code) || {group:key,key,index:Number(index),n:0};
+    entry.n += n;
+    totals.set(code,entry);
   }
-  return {...result,rows,missing};
+  return {...result,rows:[...totals.values()],missing};
 }
 
 export function decodePost(doc) {

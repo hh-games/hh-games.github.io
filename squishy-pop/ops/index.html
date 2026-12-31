@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self'; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/ https://analyticsdata.googleapis.com https://firestore.googleapis.com; font-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style 'sha256-88QphsXJQwxKP9xXR175ZSMzpaq6Swzj9u3QQ+G2Wig='; img-src 'self'; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/ https://analyticsdata.googleapis.com https://firestore.googleapis.com; font-src 'self'">
   <meta name="theme-color" content="#f6f7fb">
   <title>말랑놀이 | 운영 대시보드</title>
   <link rel="icon" href="../../img/squishy-pop/icon.png">
@@ -89,12 +89,12 @@
     <p>상단의 <b>Google로 연결</b>을 누르고 말랑놀이 운영 권한이 있는 Google 계정을 선택하세요. 필요한 서비스만 승인할 수 있습니다.</p>
     <h3>이용 순위</h3>
     <p><a id="ga-link" target="_blank" rel="noopener noreferrer">Google 애널리틱스 속성</a>에 뷰어 권한이 있어야 합니다. 게임과 장난감 화면을 연 횟수로 집계합니다. 설정과 게임 선택 화면은 제외합니다. 집계가 늦게 반영될 수 있습니다.</p>
-    <p>개별 말랑이·슬라임·왁뿌볼은 <b>디자인 선택</b>으로 전환하세요. GA4의 관리 → 맞춤 정의에서 <code>toy</code>와 <code>design_index</code>를 이벤트 범위 측정기준으로 등록해야 합니다. <code>design_change</code>가 기록된 선택 횟수만 집계합니다.</p>
+    <p>개별 말랑이·슬라임·왁뿌볼은 <b>디자인 선택</b>으로 전환하세요. GA4의 관리 → 맞춤 정의에서 이벤트 범위의 맞춤 측정기준을 만들고 이벤트 매개변수에 <code>design_key</code>를 입력하세요. 이 값을 보내는 앱 버전에서 직접 선택한 횟수를 집계합니다. 기존 기록은 종류와 번호가 모두 있는 경우에만 포함합니다.</p>
     <h3>장난감 요청과 문의</h3>
     <p><a id="store-link" target="_blank" rel="noopener noreferrer">Firestore의 feedback</a>을 읽을 수 있는 Google Cloud IAM 권한이 필요합니다. 예를 들어 Cloud Datastore 뷰어 역할이 있습니다. 공개 읽기 규칙을 허용할 필요가 없습니다.</p>
     <p>Google의 Datastore 승인 화면에는 쓰기도 포함될 수 있습니다. 이 화면은 조회만 수행합니다. 운영 계정에는 필요한 조회 권한만 부여하세요.</p>
-    <details><summary>로그인 주소 오류 또는 API 오류 해결</summary>
-      <p><a id="client-link" target="_blank" rel="noopener noreferrer">Google Cloud의 웹 클라이언트</a>에서 승인된 자바스크립트 원본에 <code>https://hh-games.github.io</code>를 추가하세요. 경로는 넣지 않습니다. OAuth 앱이 테스트 중이면 운영 계정이 테스트 사용자에 포함되어야 합니다.</p>
+    <details id="setup"><summary>로그인 주소 오류 또는 API 오류 해결</summary>
+      <p><a id="client-link" target="_blank" rel="noopener noreferrer">Google Cloud의 웹 클라이언트</a>에서 승인된 자바스크립트 원본에 <code>https://hh-games.github.io</code>를 추가하고 저장하세요. 기존 주소는 유지하고 경로는 넣지 않습니다. OAuth 앱이 테스트 중이면 운영 계정이 테스트 사용자에 포함되어야 합니다.</p>
       <p>앱이 API 사용 설정을 요청하면 <a id="data-link" target="_blank" rel="noopener noreferrer">Google Analytics Data API</a>와 <a id="firestore-link" target="_blank" rel="noopener noreferrer">Cloud Firestore API</a> 상태를 확인하세요.</p>
     </details>
     <p class="fine">요청과 응답은 이 브라우저와 Google 사이에서 처리합니다. 이 사이트는 토큰과 글을 브라우저 저장소에 보관하지 않습니다. 공용 PC에서는 연결을 종료하고 Google 계정에서도 로그아웃하세요.</p>
