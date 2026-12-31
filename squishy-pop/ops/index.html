@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#f6f7fb">
   <title>말랑놀이 | 운영 대시보드</title>
   <link rel="icon" href="../../img/squishy-pop/icon.png">
-  <link rel="stylesheet" href="dashboard.css">
-  <script type="module" src="app.js?v=design1"></script>
+  <link rel="stylesheet" href="dashboard.css?v=kpi1">
+  <script type="module" src="app.js?v=kpi1"></script>
 
 </head>
 <body>
@@ -22,6 +22,7 @@
       </a>
       <nav aria-label="바로가기">
         <a href="#overview" class="selected">한눈에 보기</a>
+        <a href="#kpis">핵심 지표</a>
         <a href="#ranking">이용 순위</a>
         <a href="#inbox">받은 글</a>
       </nav>
@@ -41,18 +42,35 @@
       </div>
       <div class="tools period">
         <div class="segments" id="days" role="group" aria-label="조회 기간">
-          <button data-day="1">오늘</button><button data-day="7">7일</button><button data-day="28" aria-pressed="true">28일</button><button data-day="90">90일</button>
+          <button data-day="1">오늘</button><button data-day="7">7일</button><button data-day="28" aria-pressed="true">28일</button><button data-day="90">90일</button><button id="custom-open" aria-expanded="false" aria-controls="custom">직접 선택</button>
         </div>
         <button class="square" id="refresh" title="새로고침" aria-label="새로고침"><i data-icon="refresh"></i></button>
       </div>
     </div>
+    <form id="custom" class="custom" aria-label="기간 직접 선택" hidden>
+      <label>시작일<input type="date" id="from"></label>
+      <label>종료일<input type="date" id="to"></label>
+      <button class="primary" type="submit">조회</button>
+      <div class="chips"><button type="button" data-quick="yesterday">어제</button><button type="button" data-quick="week">이번 주</button><button type="button" data-quick="lastweek">지난주</button><button type="button" data-quick="month">이번 달</button><button type="button" data-quick="lastmonth">지난달</button></div>
+      <p id="custom-error" role="alert"></p>
+    </form>
     <div class="banner" id="banner">
       <i data-icon="shield"></i>
       <span id="bannertext">화면을 둘러볼 수 있는 예시입니다. Google 계정을 연결하면 실제 데이터가 표시됩니다.</span>
       <button class="link" id="upload"><i data-icon="file"></i>파일로 보기</button>
     </div>
+    <section class="panel" id="kpis" aria-labelledby="kpi-heading">
+      <div class="panel-head">
+        <div><h2 id="kpi-heading">핵심 지표</h2><p>누른 지표만 표시합니다. 고른 항목은 이 브라우저에 기억됩니다.</p></div>
+        <div class="tools kpi-tools"><button class="link" id="kpi-core">DAU·MCU만</button><button class="link" id="kpi-all">모두 선택</button><button class="outline" id="focus" aria-pressed="false">순위와 글 숨기기</button></div>
+      </div>
+      <div id="kpi-pick" class="chips" role="group" aria-label="표시할 지표"></div>
+      <div id="kpi-list" class="kpi-list"></div>
+      <details id="kpi-days"><summary>날짜별 표</summary><div id="kpi-table" class="table-wrap" tabindex="0" role="region" aria-label="날짜별 지표"></div></details>
+      <p class="note" id="kpi-note"></p>
+    </section>
     <div id="summary" class="summary" aria-label="기간 요약"></div>
-    <div class="panels">
+    <div class="panels" id="panels">
       <section class="panel" id="ranking" aria-labelledby="rank-heading">
         <div class="panel-head">
           <div><h2 id="rank-heading">이용 순위</h2><p id="rank-caption"></p></div>
@@ -90,6 +108,9 @@
     <h3>이용 순위</h3>
     <p><a id="ga-link" target="_blank" rel="noopener noreferrer">Google 애널리틱스 속성</a>에 뷰어 권한이 있어야 합니다. 게임과 장난감 화면을 연 횟수로 집계합니다. 설정과 게임 선택 화면은 제외합니다. 집계가 늦게 반영될 수 있습니다.</p>
     <p><b>디자인 선택</b>으로 전환한 뒤 말랑이·슬라임·왁뿌볼 중 하나를 누르세요. 앱 3.51부터 직접 고른 디자인을 이름별로 집계합니다. 처음 선택한 기록이 표시되기까지 24~48시간이 걸릴 수 있습니다. GA4에 <code>design_key</code>는 이미 등록돼 있습니다.</p>
+    <h3>핵심 지표</h3>
+    <p><b>DAU</b>는 하루, <b>WAU</b>는 최근 7일, <b>MAU</b>는 최근 28일 동안 앱을 쓴 이용자입니다. 계정이 아니라 앱 설치 기준입니다. <b>MCU</b>는 GA4가 제공하지 않아 같은 1분 안에 활동이 기록된 이용자 수의 최댓값으로 추정합니다.</p>
+    <p><b>ARPU</b>는 결제와 광고 매출을 기간 이용자로, <b>ARPPU</b>는 결제 매출을 결제자로 나눈 값입니다. GA4에 Google Play와 AdMob이 연결돼 있어야 매출이 집계됩니다. 테스트 광고는 매출이 없습니다.</p>
     <h3>장난감 요청과 문의</h3>
     <p><a id="store-link" target="_blank" rel="noopener noreferrer">Firestore의 feedback</a>을 읽을 수 있는 Google Cloud IAM 권한이 필요합니다. 예를 들어 Cloud Datastore 뷰어 역할이 있습니다. 공개 읽기 규칙을 허용할 필요가 없습니다.</p>
     <p>Google의 Datastore 승인 화면에는 쓰기도 포함될 수 있습니다. 이 화면은 조회만 수행합니다. 운영 계정에는 필요한 조회 권한만 부여하세요.</p>

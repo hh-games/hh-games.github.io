@@ -1,5 +1,5 @@
 import {clientId} from './project.js';
-import {analyticsScope, firestoreScope, sessionFrom} from './services.js?v=keep1';
+import {analyticsScope, firestoreScope, sessionFrom} from './services.js?v=kpi1';
 
 export const accountKey='squishy.ops.account.v1';
 const pendingKey='squishy.ops.return.v1';
@@ -43,7 +43,7 @@ export function remember(sub,{ga,feedback}) {
 
 // Use the previously granted subset only. A single top-level round trip also
 // works when the browser blocks third-party cookies or unsolicited popups.
-export function resume(days,metric) {
+export function resume(period,metric) {
   const a=remembered();
   if(!a || !navigator.onLine)return false;
   try {
@@ -55,7 +55,7 @@ export function resume(days,metric) {
     url.search=new URLSearchParams({client_id:clientId,redirect_uri:callback,
       response_type:'token',prompt:'none',login_hint:a.sub,scope:scope.join(' '),
       include_granted_scopes:'false',state});
-    sessionStorage.setItem(pendingKey,JSON.stringify({state,time:Date.now(),days,metric}));
+    sessionStorage.setItem(pendingKey,JSON.stringify({state,time:Date.now(),period,metric}));
     location.replace(url.href);
     return true;
   } catch {return false;}
@@ -77,5 +77,5 @@ export function takeReturn() {
      values.has('error') || !remembered())return {failed:true};
   const session=sessionFrom(Object.fromEntries(values));
   if(!session || (!session.ga && !session.feedback))return {failed:true};
-  return {session,days:pending.days,metric:pending.metric};
+  return {session,period:pending.period ?? pending.days,metric:pending.metric};
 }

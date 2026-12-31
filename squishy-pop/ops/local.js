@@ -1,8 +1,9 @@
 import { designs } from './catalog.js';
-import { decodePost, koreaDate, QueryError } from './services.js?v=keep1';
+import { decodePost, koreaDate, QueryError } from './services.js?v=kpi1';
 
 // 월별 운영 수치와 섞이지 않도록 이 예시는 비연결 상태에서만 만든다.
-export function preview(days) {
+export function preview(dates) {
+  const days = Math.round((Date.parse(dates.endDate)-Date.parse(dates.startDate))/86400000)+1;
   const base = [
     ['game/match3', 3856], ['toy/mallang', 3182], ['meme/tanghulu', 2417],
     ['fidget/popit', 2105], ['toy/slime', 1861], ['meme/kineticsand', 1640],
@@ -11,7 +12,7 @@ export function preview(days) {
     ['game/crowd', 830], ['game/dash', 645], ['game/sort', 571], ['game/piano', 430],
     ['game/drop',320], ['game/jump',251], ['meme/coaster',220], ['fidget/elevator',201]
   ];
-  const now = Date.now();
+  const now = dates.endDate===koreaDate() ? Date.now() : Date.parse(dates.endDate+'T23:59:59+09:00');
   const dayKeys = Array.from({length:days}, (_,i)=>koreaDate(now-(days-1-i)*86400000).replaceAll('-',''));
   const daily = {};
   const rows = base.map(([id,value],i)=>{
@@ -49,7 +50,27 @@ export function preview(days) {
   for (const [key, values] of Object.entries(designs)) {
     values.forEach((_,index)=>options.push({key,group:key,index,n:Math.round(days*(3+24*Math.abs(Math.cos(index*1.16+.2))))}));
   }
-  return {views:{rows,daily},designs:{rows:options},posts:{rows:posts}};
+  return {views:{rows,daily},designs:{rows:options},posts:{rows:posts},...previewMetrics(dayKeys)};
+}
+
+function previewMetrics(dayKeys) {
+  const users={}, rolling={}, revenue={}, minutes={}, hours={};
+  const total={total:0,purchase:0,ads:0,payers:0,active:0};
+  dayKeys.forEach((day,i)=>{
+    const wave=1+.16*Math.sin(i*.9)+.08*Math.cos(i*2.3);
+    const active=Math.round((310+i*160/dayKeys.length)*wave), month=1650+Math.round(i*900/dayKeys.length);
+    users[day]={active,fresh:Math.round(active*.21),seconds:active*Math.round(640+80*Math.sin(i))};
+    rolling[day]={week:Math.round(month*.52),month};
+    const payers=Math.round(active*.011), purchase=payers*2900, ads=Math.round(active*14);
+    revenue[day]={active,payers,purchase,ads,total:purchase+ads};
+    for(const key of ['payers','purchase','ads']) total[key]+=revenue[day][key];
+    total.total+=purchase+ads;
+    const peak=Math.round(active*.085);
+    minutes[day]={peak,at:day+'2014'};
+    for(let h=0;h<24;h++) hours[day+String(h).padStart(2,'0')]=Math.max(1,Math.round(peak*Math.exp(-(((h-20)/6)**2))));
+  });
+  total.active=dayKeys.length===1?users[dayKeys[0]].active:Math.round(900+dayKeys.length*65);
+  return {users:{days:users},rolling:{days:rolling},revenue:{days:revenue,total,currency:'KRW'},minutes:{days:minutes,hours}};
 }
 
 // Exported GA4 CSVs can contain comments, quoted commas, and several header lines.

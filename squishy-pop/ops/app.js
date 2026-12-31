@@ -1,8 +1,10 @@
 import { clientId, project, property } from './project.js';
 import { labels, designs } from './catalog.js';
-import { authorize, koreaDate, range, views, selections, posts, QueryError, Expired } from './services.js?v=keep1';
-import {accountKey,remembered,remember,forget,subject,takeReturn,resume} from './connection.js?v=keep1';
-import { preview, csvViews, jsonPosts } from './local.js?v=keep1';
+import { authorize, koreaDate, range, views, selections, posts, users, rolling, revenue, minutes, QueryError, Expired } from './services.js?v=kpi1';
+import {accountKey,remembered,remember,forget,subject,takeReturn,resume} from './connection.js?v=kpi1';
+import { preview, csvViews, jsonPosts } from './local.js?v=kpi1';
+import { el, svg } from './dom.js';
+import { metrics, initial, compute, card, table, dayKeys, todayIn } from './kpi.js?v=kpi1';
 
 if (window.self !== window.top) {
   document.body.replaceChildren('새 탭에서 운영 대시보드를 열어 주세요.');
@@ -10,17 +12,6 @@ if (window.self !== window.top) {
 }
 const returned=takeReturn();
 const $=id=>document.getElementById(id);
-const el=(tag,cls='',text='')=>{
-  const node=document.createElement(tag);
-  if(cls) node.className=cls;
-  if(text!=='') node.textContent=text;
-  return node;
-};
-const svg=(tag,props)=>{
-  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for(const [k,v] of Object.entries(props)) node.setAttribute(k,v);
-  return node;
-};
 const paths={
   key:'M12 3 4 6v6q0 6 8 10 8-4 8-10V6z M9 12l2 2 4-5',
   shield:'M12 3 4 6v6q0 6 8 10 8-4 8-10V6z M9 12l2 2 4-5',
@@ -63,7 +54,31 @@ function context(post) {
   return title(photos,key)+(design?' · '+design:'');
 }
 
-let mode='demo', days=28, dates=range(days), metric='views', kind='all', category='all';
+const presets=[1,7,28,90], maxDays=366, reports={users,rolling,revenue,minutes};
+const daysIn=d=>Math.round((Date.parse(d.endDate)-Date.parse(d.startDate))/86400000)+1;
+// 고정 일수 {days} 또는 직접 고른 {start,end}. 저장값도 같은 검사를 거친다.
+function periodError({start,end}) {
+  if(![start,end].every(d=>/^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)))) return '시작일과 종료일을 모두 고르세요.';
+  if(start>end) return '시작일이 종료일보다 늦습니다.';
+  if(end>koreaDate()) return '종료일은 오늘까지 고를 수 있습니다.';
+  if(daysIn({startDate:start,endDate:end})>maxDays) return '한 번에 '+maxDays+'일까지 볼 수 있습니다.';
+  return '';
+}
+function readPeriod(value) {
+  const n=typeof value==='number'?value:value?.days;
+  if(presets.includes(n)) return {days:n};
+  return value?.start && !periodError(value) ? {start:value.start,end:value.end} : null;
+}
+const datesOf=p=>p.days?range(p.days):{startDate:p.start,endDate:p.end};
+const prefKey='squishy.ops.view.v1';
+let chosen=[...initial], focus=false;
+try {
+  const saved=JSON.parse(localStorage.getItem(prefKey));
+  if(Array.isArray(saved?.metrics)) chosen=Object.keys(metrics).filter(id=>saved.metrics.includes(id));
+  focus=saved?.focus===true;
+} catch {}
+let period={days:28}, customOpen=false;
+let mode='demo', dates=datesOf(period), days=daysIn(dates), metric='views', kind='all', category='all';
 let rankPage=0, postPage=0, moreBusy=false, session=null, expiryTimer, generation=0;
 let controller=new AbortController(), data={}, updated='', connecting=false;
 const busy=()=>Object.values(data).some(part=>part.pending);
@@ -118,6 +133,57 @@ function renderSummary() {
       $(isView?'ranking':'inbox').scrollIntoView({block:'start'});
     };
     $('summary').append(btn);
+  }
+}
+function saveView() {
+  try {localStorage.setItem(prefKey,JSON.stringify({metrics:chosen,focus}));} catch {}
+}
+function choose(ids) {
+  chosen=Object.keys(metrics).filter(id=>ids.includes(id));
+  saveView();
+  loadMetrics();
+  render();
+}
+function setFocus(on) {
+  focus=on;
+  saveView();
+  render();
+}
+function renderMetrics() {
+  $('kpis').hidden=mode==='file';
+  $('summary').hidden=$('panels').hidden=focus && mode!=='file';
+  $('focus').setAttribute('aria-pressed',String(focus));
+  const pick=$('kpi-pick');
+  if(!pick.children.length) for(const [id,m] of Object.entries(metrics)) {
+    const btn=el('button','',m.name);
+    btn.dataset.metric=id;btn.title=m.desc;
+    btn.onclick=()=>choose(chosen.includes(id)?chosen.filter(x=>x!==id):[...chosen,id]);
+    pick.append(btn);
+  }
+  for(const btn of pick.children) btn.setAttribute('aria-pressed',String(chosen.includes(btn.dataset.metric)));
+  if(mode==='file') return;
+  const keys=dayKeys(dates), results=chosen.map(id=>compute(id,data,keys));
+  const used=[...new Set(chosen.flatMap(id=>metrics[id].needs))].map(name=>data[name]).filter(p=>p?.days);
+  const today=todayIn(used[0]?.timezone);
+  const list=$('kpi-list');
+  if(chosen.length) list.replaceChildren(...chosen.map((id,i)=>card(id,results[i],today)));
+  else empty(list,'위에서 볼 지표를 고르세요.');
+  const notes=[];
+  if(chosen.includes('mcu')) notes.push('MCU는 같은 1분 안에 활동이 기록된 이용자 수의 최댓값입니다. 실제 동시접속보다 적게 나올 수 있습니다.');
+  if(days>1 && dates.endDate.replaceAll('-','')>=today) notes.push('오늘은 집계 중이라 평균에서 뺐습니다.');
+  if(used.some(p=>p.limited)) notes.push('GA4에서 일부 데이터가 제한되거나 표본으로 집계되었습니다.');
+  if(used.some(p=>p.restricted)) notes.push('이 계정은 GA4에서 매출 조회가 제한되어 있습니다.');
+  if(used[0]?.timezone && used[0].timezone!=='Asia/Seoul') notes.push('GA4의 날짜 기준은 '+used[0].timezone+'입니다.');
+  $('kpi-note').textContent=notes.join(' ');
+  $('kpi-days').hidden=!chosen.length || !results.some(r=>r.series);
+  $('kpi-table').replaceChildren(table(chosen,results,keys,today));
+}
+// 고른 지표에 필요한 보고서만 부른다. 이미 받은 것은 다시 부르지 않는다.
+function loadMetrics() {
+  if(mode!=='live') return;
+  for(const name of new Set(chosen.flatMap(id=>metrics[id].needs))) if(!data[name]) {
+    data[name]={pending:true};
+    fetchPart(name,reports[name],generation);
   }
 }
 function chips(container,choices,value,onChange) {
@@ -279,12 +345,14 @@ function render() {
   $('connect').disabled=connecting;
   $('connect').querySelector('span').textContent=connecting?'연결 중…':mode==='live'?'다시 연결':'Google로 연결';
   for(const btn of $('days').children) {
-    btn.setAttribute('aria-pressed',String(Number(btn.dataset.day)===days));
+    btn.setAttribute('aria-pressed',String(btn.id==='custom-open'?!period.days:Number(btn.dataset.day)===period.days));
     btn.disabled=file;
   }
+  $('custom').hidden=file || !customOpen;
+  $('custom-open').setAttribute('aria-expanded',String(!$('custom').hidden));
   $('refresh').disabled=file || busy() || moreBusy;
   $('metric').disabled=file;
-  renderSummary();renderRanking();renderInbox();
+  renderMetrics();renderSummary();renderRanking();renderInbox();
 }
 function reset() {
   generation++;
@@ -345,13 +413,14 @@ async function loadMore() {
   }
 }
 function reload() {
-  reset();dates=range(days);
-  if(mode==='demo') data=preview(days);
+  reset();dates=datesOf(period);days=daysIn(dates);
+  if(mode==='demo') data=preview(dates);
   if(mode==='live') {
     data={views:{pending:true},designs:{pending:true},posts:{pending:true}};
     fetchPart('views',views,generation);
     fetchPart('designs',selections,generation);
     fetchPart('posts',posts,generation);
+    loadMetrics();
   }
   render();
 }
@@ -367,7 +436,7 @@ function renew() {
     return;
   }
   if(Date.now()-lastRefresh<60000)return end(retry);
-  resuming=resume(days,metric);
+  resuming=resume(period,metric);
   if(resuming) {
     controller.abort();
     $('notice').textContent='Google 연결을 갱신하고 있습니다.';
@@ -419,12 +488,43 @@ $('metric').onchange=switchRanking;
 $('rank-search').oninput=()=>{rankPage=0;renderRanking();};
 $('post-search').oninput=$('language').onchange=()=>{postPage=0;renderInbox();};
 for(const [code,name] of Object.entries(lang)) $('language').add(new Option(name,code));
-for(const btn of $('days').children) btn.onclick=()=>{
-  if(mode==='file'||days===Number(btn.dataset.day)) return;
-  days=Number(btn.dataset.day);
-  try {sessionStorage.setItem('squishy.ops.days',String(days));} catch {}
+function setPeriod(next) {
+  period=next;
+  try {sessionStorage.setItem('squishy.ops.days',JSON.stringify(period));} catch {}
   reload();
+}
+for(const btn of document.querySelectorAll('[data-day]')) btn.onclick=()=>{
+  customOpen=false;
+  if(period.days===Number(btn.dataset.day)) return render();
+  setPeriod({days:Number(btn.dataset.day)});
 };
+function fillCustom({startDate,endDate}) {
+  $('from').value=startDate;$('to').value=endDate;
+  $('from').max=$('to').max=koreaDate();
+  $('custom-error').textContent='';
+}
+$('custom-open').onclick=()=>{
+  customOpen=!customOpen;
+  fillCustom(dates);
+  render();
+};
+function applyCustom() {
+  const next={start:$('from').value,end:$('to').value}, message=periodError(next);
+  $('custom-error').textContent=message;
+  if(!message) setPeriod(next);
+}
+$('custom').onsubmit=event=>{event.preventDefault();applyCustom();};
+for(const btn of document.querySelectorAll('[data-quick]')) btn.onclick=()=>{
+  const day=86400000, today=Date.parse(koreaDate()), iso=t=>new Date(t).toISOString().slice(0,10);
+  const now=new Date(today), monday=today-(now.getUTCDay()+6)%7*day, first=n=>Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+n,1);
+  const [start,end]={yesterday:[today-day,today-day],week:[monday,today],lastweek:[monday-7*day,monday-day],
+    month:[first(0),today],lastmonth:[first(-1),first(0)-day]}[btn.dataset.quick];
+  fillCustom({startDate:iso(start),endDate:iso(end)});
+  applyCustom();
+};
+$('kpi-all').onclick=()=>choose(Object.keys(metrics));
+$('kpi-core').onclick=()=>choose(['dau','mcu']);
+$('focus').onclick=()=>setFocus(!focus);
 $('help').onclick=$('method').onclick=()=>$('guide').showModal();
 $('upload').onclick=()=>{$('file-error').textContent='';$('import').showModal();};
 $('open-files').onclick=async()=>{
@@ -448,6 +548,7 @@ for(const button of document.querySelectorAll('[data-close]')) button.onclick=()
 $('detail').onclose=()=>$('detail-body').replaceChildren();
 $('import').onclose=()=>{$('csv').value='';$('json').value='';};
 for(const anchor of document.querySelectorAll('nav a')) anchor.onclick=()=>{
+  if(focus && ['#ranking','#inbox'].includes(anchor.hash)) setFocus(false);
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a===anchor));
 };
 $('ga-link').href='https://analytics.google.com/analytics/web/#/p'+property+'/reports/intelligenthome';
@@ -473,8 +574,7 @@ window.addEventListener('pageshow',event=>{
 });
 async function start() {
   try {
-    const recent=Number(sessionStorage.getItem('squishy.ops.days'));
-    if([1,7,28,90].includes(recent))days=recent;
+    period=readPeriod(JSON.parse(sessionStorage.getItem('squishy.ops.days'))) || period;
   } catch {}
   reload();
   if(returned?.session) {
@@ -491,7 +591,7 @@ async function start() {
     s.ga=s.ga && a.ga;
     s.feedback=s.feedback && a.feedback;
     if(!s.ga && !s.feedback)return end(retry);
-    if([1,7,28,90].includes(returned.days))days=returned.days;
+    period=readPeriod(returned.period) || period;
     if(returned.metric==='designs') {
       metric='designs'; kind='mallang'; $('metric').value=metric;
     }

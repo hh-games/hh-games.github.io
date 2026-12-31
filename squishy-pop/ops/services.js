@@ -89,31 +89,74 @@ async function request(url, body, session, signal) {
   }
 }
 
-async function report(session, signal, dates, dimensions, metric, dimensionFilter) {
+async function table(session, signal, dates, dimensions, metrics, dimensionFilter) {
   if (!session.ga) throw new QueryError('Google 애널리틱스 조회를 허용한 후 다시 연결하세요.');
   const rows = [];
   let limited = false;
   let offset = 0;
   let timezone = '';
+  let currency = '';
+  let restricted = false;
   const requestBody = {
-    dateRanges: [dates], dimensions: dimensions.map(name => ({name})), metrics: [{name: metric}],
-    dimensionFilter, limit: '50000',
+    dateRanges: [dates], dimensions: dimensions.map(name => ({name})), metrics: metrics.map(name => ({name})),
+    ...(dimensionFilter ? {dimensionFilter} : {}), limit: '50000',
     orderBys: dimensions.map(dimensionName => ({dimension:{dimensionName}}))
   };
   do {
     const page = await request(ga + ':runReport', {...requestBody, offset: String(offset)}, session, signal);
-    if (!page.dimensionHeaders || !page.metricHeaders) throw new QueryError('GA4 보고서 형식을 확인할 수 없습니다.');
+    if ((dimensions.length && !page.dimensionHeaders) || !page.metricHeaders) throw new QueryError('GA4 보고서 형식을 확인할 수 없습니다.');
     limited ||= Boolean(page.metadata?.subjectToThresholding || page.metadata?.dataLossFromOtherRow || page.metadata?.samplingMetadatas?.length);
     timezone = page.metadata?.timeZone || timezone;
+    currency = page.metadata?.currencyCode || currency;
+    restricted ||= Boolean(page.metadata?.schemaRestrictionResponse?.activeMetricRestrictions?.length);
     if (!page.rows?.length) break;
     for (const row of page.rows) {
-      const n = Number(row.metricValues[0].value);
-      if (Number.isFinite(n) && n > 0) rows.push([...row.dimensionValues.map(d => d.value), n]);
+      rows.push({keys: (row.dimensionValues || []).map(d => d.value), values: row.metricValues.map(m => Number(m.value) || 0)});
     }
     offset += page.rows.length;
     if (offset >= Number(page.rowCount || 0)) break;
   } while (true);
-  return {rows, limited, timezone};
+  return {rows, limited, timezone, currency, restricted};
+}
+
+async function report(session, signal, dates, dimensions, metric, dimensionFilter) {
+  const {rows, limited, timezone} = await table(session, signal, dates, dimensions, [metric], dimensionFilter);
+  return {rows: rows.filter(r => r.values[0] > 0).map(r => [...r.keys, r.values[0]]), limited, timezone};
+}
+
+// 날짜별 값은 {YYYYMMDD: {이름: 값}} 형태로 돌려준다.
+async function byDay(session, signal, dates, fields) {
+  const {rows, ...info} = await table(session, signal, dates, ['date'], Object.values(fields));
+  const days = {};
+  const names = Object.keys(fields);
+  for (const {keys: [day], values} of rows) {
+    if (/^\d{8}$/.test(day)) days[day] = Object.fromEntries(names.map((name, i) => [name, values[i]]));
+  }
+  return {...info, days};
+}
+export const users = (session, signal, dates) => byDay(session, signal, dates,
+  {active: 'activeUsers', fresh: 'newUsers', seconds: 'userEngagementDuration'});
+export const rolling = (session, signal, dates) => byDay(session, signal, dates,
+  {week: 'active7DayUsers', month: 'active28DayUsers'});
+export async function revenue(session, signal, dates) {
+  const fields = {total: 'totalRevenue', purchase: 'purchaseRevenue', ads: 'totalAdRevenue', payers: 'totalPurchasers', active: 'activeUsers'};
+  // 기간 전체의 이용자와 결제자는 날짜별 값을 더하면 중복되므로 따로 조회한다.
+  const [daily, whole] = await Promise.all([
+    byDay(session, signal, dates, fields), table(session, signal, dates, [], Object.values(fields))]);
+  const total = Object.fromEntries(Object.keys(fields).map((name, i) => [name, whole.rows[0]?.values[i] || 0]));
+  return {...daily, total, limited: daily.limited || whole.limited};
+}
+// GA4에는 동시접속 지표가 없다. 같은 1분 안에 활동한 이용자 수의 최댓값으로 추정한다.
+export async function minutes(session, signal, dates) {
+  const {rows, ...info} = await table(session, signal, dates, ['dateHourMinute'], ['activeUsers']);
+  const days = {}, hours = {};
+  for (const {keys: [at], values: [n]} of rows) {
+    if (!/^\d{12}$/.test(at)) continue;
+    const day = at.slice(0, 8), hour = at.slice(0, 10);
+    if (n > (days[day]?.peak || 0)) days[day] = {peak: n, at};
+    hours[hour] = Math.max(hours[hour] || 0, n);
+  }
+  return {...info, days, hours};
 }
 
 export async function views(session, signal, dates) {
