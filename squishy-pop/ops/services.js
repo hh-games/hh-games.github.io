@@ -2,9 +2,20 @@ import { clientId, project, property } from './project.js';
 
 const ga = 'https://analyticsdata.googleapis.com/v1beta/properties/' + property;
 const store = 'projects/' + project + '/databases/(default)/documents';
-const analyticsScope = 'https://www.googleapis.com/auth/analytics.readonly';
-const firestoreScope = 'https://www.googleapis.com/auth/datastore';
+export const analyticsScope = 'https://www.googleapis.com/auth/analytics.readonly';
+export const firestoreScope = 'https://www.googleapis.com/auth/datastore';
 const pageSize = 200;
+
+export function sessionFrom(result) {
+  const scopes = new Set((result.scope || '').split(' '));
+  const seconds = Number(result.expires_in);
+  if (!result.access_token || !Number.isFinite(seconds) || seconds <= 30) return null;
+  return {
+    token: result.access_token,
+    expires: Date.now() + (Math.min(seconds,3600) - 30) * 1000,
+    ga: scopes.has(analyticsScope), feedback: scopes.has(firestoreScope)
+  };
+}
 
 export function authorize(done, fail) {
   const auth = window.google?.accounts?.oauth2;
@@ -14,21 +25,16 @@ export function authorize(done, fail) {
   }
   const client = auth.initTokenClient({
     client_id: clientId,
-    scope: analyticsScope + ' ' + firestoreScope,
+    scope: 'openid ' + analyticsScope + ' ' + firestoreScope,
     include_granted_scopes: false,
-    prompt: 'select_account',
+    prompt: '',
     callback(result) {
       if (!result.access_token || result.error) {
         fail('Google에서 연결을 승인하지 않았습니다. 연결 안내에서 계정과 사이트 주소 설정을 확인하세요.');
         return;
       }
-      const scopes = new Set((result.scope || '').split(' '));
-      const session = {
-        token: result.access_token,
-        expires: Date.now() + Math.max(0, (Number(result.expires_in) || 3600) - 30) * 1000,
-        ga: scopes.has(analyticsScope), feedback: scopes.has(firestoreScope)
-      };
-      if (session.ga || session.feedback) done(session);
+      const session = sessionFrom(result);
+      if (session && (session.ga || session.feedback)) done(session);
       else fail('조회 권한이 선택되지 않았습니다. 필요한 항목을 허용한 후 다시 연결하세요.');
     },
     error_callback(error) {

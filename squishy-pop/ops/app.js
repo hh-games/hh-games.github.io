@@ -1,12 +1,14 @@
 import { clientId, project, property } from './project.js';
 import { labels, designs } from './catalog.js';
-import { authorize, koreaDate, range, views, selections, posts, QueryError, Expired } from './services.js';
-import { preview, csvViews, jsonPosts } from './local.js';
+import { authorize, koreaDate, range, views, selections, posts, QueryError, Expired } from './services.js?v=keep1';
+import {accountKey,remembered,remember,forget,subject,takeReturn,resume} from './connection.js?v=keep1';
+import { preview, csvViews, jsonPosts } from './local.js?v=keep1';
 
 if (window.self !== window.top) {
   document.body.replaceChildren('새 탭에서 운영 대시보드를 열어 주세요.');
   throw new Error('Embedded view disabled');
 }
+const returned=takeReturn();
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{
   const node=document.createElement(tag);
@@ -261,11 +263,11 @@ function render() {
   $('mode').textContent=demo?'미리보기':file?'로컬 파일':busy()?'조회 중':noData?'권한 확인':'Google 연결됨';
   $('mode').className='mode '+(demo?'':noData?'pending':'live');
   $('range').textContent=file?'선택한 파일의 전체 기간':dates.startDate.replaceAll('-','.')+' – '+dates.endDate.replaceAll('-','.')+' · 한국 시간'+(updated?' · '+updated+' 조회':'');
-  $('bannertext').textContent=demo?'예시 데이터입니다. Google 계정을 연결하면 실제 이용 순위와 받은 글이 표시됩니다.'
+  $('bannertext').textContent=demo?'예시 데이터입니다. Google로 연결하면 이 브라우저에서 계정을 기억합니다. 공용 PC에서는 사용 후 연결을 종료하세요.'
     :file?'선택한 파일을 이 탭에서 보고 있습니다.':'Google에서 직접 불러옵니다. 사용을 마치면 연결을 종료하세요.';
   $('upload').hidden=!demo;
   $('banner').hidden=mode==='live' && !noData;
-  $('end').hidden=demo;
+  $('end').hidden=demo && !remembered();
   $('end').querySelector('span').textContent=file?'파일 닫기':'연결 종료';
   $('connect').hidden=mode==='live'&&!noData && !data.views.error && !data.posts.error;
   $('connect').disabled=connecting;
@@ -290,6 +292,7 @@ function reset() {
   category='all';rankPage=0;postPage=0;
 }
 function end(message='') {
+  waitingOnline=false;
   clearTimeout(expiryTimer);
   session=null;mode='demo';connecting=false;
   metric='views';kind='all';$('metric').value=metric;
@@ -314,7 +317,7 @@ async function fetchPart(name,load,run) {
     if(run===generation) useResult(name,result);
   } catch(error) {
     if(run!==generation) return;
-    if(error instanceof Expired) return end('인증 시간이 끝났습니다. Google 계정으로 다시 연결하세요.');
+    if(error instanceof Expired) return renew();
     useResult(name,{error:problem(error)});
   }
 }
@@ -329,7 +332,7 @@ async function loadMore() {
     data.posts={rows:data.posts.rows.concat(result.rows),more:result.more};
   } catch(error) {
     if(run!==generation)return;
-    if(error instanceof Expired)return end('인증 시간이 끝났습니다. Google 계정으로 다시 연결하세요.');
+    if(error instanceof Expired)return renew();
     data.posts.moreError=problem(error);
   } finally {
     if(run===generation) {moreBusy=false;render();}
@@ -347,6 +350,30 @@ function reload() {
   render();
 }
 
+let resuming=false, lastRefresh=0, waitingOnline=false;
+const retry='Google에서 계정 확인이 필요합니다. Google로 연결을 눌러 주세요.';
+function renew() {
+  if(resuming)return;
+  waitingOnline=!navigator.onLine;
+  if(waitingOnline || (session && document.hidden)) {
+    if(session)session.expires=0;
+    $('notice').textContent='화면과 네트워크가 복구되면 Google 연결을 갱신합니다.';
+    return;
+  }
+  if(Date.now()-lastRefresh<60000)return end(retry);
+  resuming=resume(days,metric);
+  if(resuming) {
+    controller.abort();
+    $('notice').textContent='Google 연결을 갱신하고 있습니다.';
+  } else end(retry);
+}
+function connected(s) {
+  waitingOnline=false;
+  session=s;mode='live';
+  clearTimeout(expiryTimer);
+  expiryTimer=setTimeout(renew,Math.max(0,s.expires-Date.now()));
+  reload();
+}
 $('connect').onclick=()=>{
   const serial=generation;
   connecting=true;
@@ -366,17 +393,20 @@ $('connect').onclick=()=>{
   };
   render();
   try {
-    authorize(s=>{
+    authorize(async s=>{
+      const id=await subject(s);
+      if(serial!==generation)return;
       connecting=false;
-      if(serial!==generation) {render();return;}
-      session=s;mode='live';
-      clearTimeout(expiryTimer);
-      expiryTimer=setTimeout(()=>end('인증 시간이 끝났습니다. Google 계정으로 다시 연결하세요.'),Math.max(0,s.expires-Date.now()));
-      reload();
+      const saved=remember(id,s);
+      connected(s);
+      if(!saved)$('notice').textContent='현재 탭에서 연결했습니다. 자동 연결에는 계정 확인과 사이트 저장소가 필요합니다.';
     },failure);
   } catch {failure('Google 로그인을 시작할 수 없습니다. 연결 안내를 확인하세요.');}
 };
-$('end').onclick=()=>end('표시하던 데이터를 지웠습니다. 지금은 예시 화면입니다.');
+$('end').onclick=()=>{
+  if(mode!=='file')forget();
+  end('표시하던 데이터를 지웠습니다. 지금은 예시 화면입니다.');
+};
 $('refresh').onclick=reload;
 $('load-more').onclick=loadMore;
 $('metric').onchange=switchRanking;
@@ -385,7 +415,9 @@ $('post-search').oninput=$('language').onchange=()=>{postPage=0;renderInbox();};
 for(const [code,name] of Object.entries(lang)) $('language').add(new Option(name,code));
 for(const btn of $('days').children) btn.onclick=()=>{
   if(mode==='file'||days===Number(btn.dataset.day)) return;
-  days=Number(btn.dataset.day);reload();
+  days=Number(btn.dataset.day);
+  try {sessionStorage.setItem('squishy.ops.days',String(days));} catch {}
+  reload();
 };
 $('help').onclick=$('method').onclick=()=>$('guide').showModal();
 $('upload').onclick=()=>{$('file-error').textContent='';$('import').showModal();};
@@ -417,8 +449,52 @@ $('store-link').href='https://console.firebase.google.com/project/'+project+'/fi
 $('client-link').href='https://console.cloud.google.com/auth/clients/'+clientId+'?project='+project;
 $('data-link').href='https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com?project='+project;
 $('firestore-link').href='https://console.cloud.google.com/apis/library/firestore.googleapis.com?project='+project;
-window.addEventListener('pagehide',()=>{if(mode!=='demo'||connecting)end();});
-document.addEventListener('visibilitychange',()=>{
-  if(session && Date.now()>=session.expires)end('인증 시간이 끝났습니다. Google 계정으로 다시 연결하세요.');
+window.addEventListener('pagehide',()=>{
+  if(mode!=='demo'||connecting)end();
+  resuming=false;
 });
-reload();
+window.addEventListener('storage',event=>{
+  if((event.key===accountKey || event.key===null) && (session || connecting))
+    end('다른 탭에서 계정 연결이 변경되었습니다.');
+});
+function checkExpiry() {
+  if(waitingOnline || (session && Date.now()>=session.expires))renew();
+}
+document.addEventListener('visibilitychange',checkExpiry);
+window.addEventListener('online',checkExpiry);
+window.addEventListener('pageshow',event=>{
+  if(event.persisted && remembered() && !session)renew();
+});
+async function start() {
+  try {
+    const recent=Number(sessionStorage.getItem('squishy.ops.days'));
+    if([1,7,28,90].includes(recent))days=recent;
+  } catch {}
+  reload();
+  if(returned?.session) {
+    connecting=true;
+    render();
+    $('notice').textContent='Google 계정을 확인하고 있습니다.';
+    const serial=generation;
+    const id=await subject(returned.session);
+    if(serial!==generation)return;
+    connecting=false;
+    const a=remembered();
+    if(!id || id!==a?.sub)return end(retry);
+    const s=returned.session;
+    s.ga=s.ga && a.ga;
+    s.feedback=s.feedback && a.feedback;
+    if(!s.ga && !s.feedback)return end(retry);
+    if([1,7,28,90].includes(returned.days))days=returned.days;
+    if(returned.metric==='designs') {
+      metric='designs'; kind='mallang'; $('metric').value=metric;
+    }
+    lastRefresh=Date.now();
+    connected(s);
+  } else if(returned?.failed)end(retry);
+  else if(remembered())renew();
+}
+const sdk=document.createElement('script');
+sdk.src='https://accounts.google.com/gsi/client';
+document.head.append(sdk);
+start();

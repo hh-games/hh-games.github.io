@@ -1,5 +1,5 @@
 import { designs } from './catalog.js';
-import { decodePost, koreaDate, QueryError } from './services.js';
+import { decodePost, koreaDate, QueryError } from './services.js?v=keep1';
 
 // 월별 운영 수치와 섞이지 않도록 이 예시는 비연결 상태에서만 만든다.
 export function preview(days) {
