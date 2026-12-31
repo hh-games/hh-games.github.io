@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self'; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/ https://analyticsdata.googleapis.com https://firestore.googleapis.com; font-src 'self'">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>말랑놀이 | 운영 대시보드</title>
+  <link rel="icon" href="../../img/squishy-pop/icon.png">
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="app.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./" aria-label="말랑놀이 운영 홈">
+        <img src="../../img/squishy-pop/icon.png" alt="" width="41" height="41">
+        <span>말랑놀이<small>Squishy Pop</small></span>
+      </a>
+      <nav aria-label="바로가기">
+        <a href="#overview" class="selected">한눈에 보기</a>
+        <a href="#ranking">이용 순위</a>
+        <a href="#inbox">받은 글</a>
+      </nav>
+      <div class="tools">
+        <button id="help" class="link" aria-label="연결 안내"><i data-icon="help"></i><span>연결 안내</span></button>
+        <button class="primary" id="connect"><i data-icon="key"></i><span>Google로 연결</span></button>
+        <button id="end" class="outline" hidden><i data-icon="out"></i><span>연결 종료</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="overview">
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div class="heading">
+      <div>
+        <div class="headline"><h1>운영 대시보드</h1><span class="mode" id="mode">미리보기</span></div>
+        <p id="range"></p>
+      </div>
+      <div class="tools period">
+        <div class="segments" id="days" role="group" aria-label="조회 기간">
+          <button data-day="1">오늘</button><button data-day="7">7일</button><button data-day="28" aria-pressed="true">28일</button><button data-day="90">90일</button>
+        </div>
+        <button class="square" id="refresh" title="새로고침" aria-label="새로고침"><i data-icon="refresh"></i></button>
+      </div>
+    </div>
+    <div class="banner" id="banner">
+      <i data-icon="shield"></i>
+      <span id="bannertext">화면을 둘러볼 수 있는 예시입니다. Google 계정을 연결하면 실제 데이터가 표시됩니다.</span>
+      <button class="link" id="upload"><i data-icon="file"></i>파일로 보기</button>
+    </div>
+    <div id="summary" class="summary" aria-label="기간 요약"></div>
+    <div class="panels">
+      <section class="panel" id="ranking" aria-labelledby="rank-heading">
+        <div class="panel-head">
+          <div><h2 id="rank-heading">이용 순위</h2><p id="rank-caption"></p></div>
+          <select id="metric" aria-label="순위 기준"><option value="views">화면 조회</option><option value="designs">디자인 선택</option></select>
+        </div>
+        <div id="groups" role="group" aria-label="순위 종류" class="chips"></div>
+        <div class="find"><i data-icon="search"></i><input id="rank-search" type="search" placeholder="게임이나 장난감 검색" aria-label="게임이나 장난감 검색" autocomplete="off" maxlength="80" spellcheck="false"></div>
+        <div id="ranking-list"></div>
+        <div id="rank-pager" class="pager"></div>
+        <p class="note" id="rank-note"></p>
+      </section>
+      <section class="panel" id="inbox" aria-labelledby="posts-heading">
+        <div class="panel-head">
+          <div><h2 id="posts-heading">받은 글</h2><p id="posts-caption"></p></div>
+          <select id="language" aria-label="글 언어"><option value="">모든 언어</option></select>
+        </div>
+        <div id="categories" role="group" aria-label="글 종류" class="chips"></div>
+        <div class="find"><i data-icon="search"></i><input type="search" placeholder="내용, 장난감, 앱 버전 검색" id="post-search" aria-label="내용, 장난감, 앱 버전 검색" autocomplete="off" maxlength="100" spellcheck="false"></div>
+        <div id="post-list"></div>
+        <div id="post-pager" class="pager"></div>
+        <button id="load-more" class="outline" hidden>이전 글 더 불러오기</button>
+        <p class="note" id="post-note"></p>
+      </section>
+    </div>
+    <footer><span>HH Games · Squishy Pop</span><button class="link" id="method">집계 기준과 권한 안내 <i data-icon="arrow"></i></button></footer>
+    <noscript>데이터를 보려면 브라우저에서 자바스크립트를 켜세요.</noscript>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-bar"><h2 id="detail-title">받은 글</h2><button data-close aria-label="닫기"><i data-icon="close"></i></button></div>
+    <div id="detail-body"></div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-bar"><h2 id="guide-title">연결과 집계 안내</h2><button data-close aria-label="닫기"><i data-icon="close"></i></button></div>
+    <p>상단의 <b>Google로 연결</b>을 누르고 말랑놀이 운영 권한이 있는 Google 계정을 선택하세요. 필요한 서비스만 승인할 수 있습니다.</p>
+    <h3>이용 순위</h3>
+    <p><a id="ga-link" target="_blank" rel="noopener noreferrer">Google 애널리틱스 속성</a>에 뷰어 권한이 있어야 합니다. 게임과 장난감 화면을 연 횟수로 집계합니다. 설정과 게임 선택 화면은 제외합니다. 집계가 늦게 반영될 수 있습니다.</p>
+    <p>개별 말랑이·슬라임·왁뿌볼은 <b>디자인 선택</b>으로 전환하세요. GA4의 관리 → 맞춤 정의에서 <code>toy</code>와 <code>design_index</code>를 이벤트 범위 측정기준으로 등록해야 합니다. <code>design_change</code>가 기록된 선택 횟수만 집계합니다.</p>
+    <h3>장난감 요청과 문의</h3>
+    <p><a id="store-link" target="_blank" rel="noopener noreferrer">Firestore의 feedback</a>을 읽을 수 있는 Google Cloud IAM 권한이 필요합니다. 예를 들어 Cloud Datastore 뷰어 역할이 있습니다. 공개 읽기 규칙을 허용할 필요가 없습니다.</p>
+    <p>Google의 Datastore 승인 화면에는 쓰기도 포함될 수 있습니다. 이 화면은 조회만 수행합니다. 운영 계정에는 필요한 조회 권한만 부여하세요.</p>
+    <details><summary>로그인 주소 오류 또는 API 오류 해결</summary>
+      <p><a id="client-link" target="_blank" rel="noopener noreferrer">Google Cloud의 웹 클라이언트</a>에서 승인된 자바스크립트 원본에 <code>https://hh-games.github.io</code>를 추가하세요. 경로는 넣지 않습니다. OAuth 앱이 테스트 중이면 운영 계정이 테스트 사용자에 포함되어야 합니다.</p>
+      <p>앱이 API 사용 설정을 요청하면 <a id="data-link" target="_blank" rel="noopener noreferrer">Google Analytics Data API</a>와 <a id="firestore-link" target="_blank" rel="noopener noreferrer">Cloud Firestore API</a> 상태를 확인하세요.</p>
+    </details>
+    <p class="fine">요청과 응답은 이 브라우저와 Google 사이에서 처리합니다. 이 사이트는 토큰과 글을 브라우저 저장소에 보관하지 않습니다. 공용 PC에서는 연결을 종료하고 Google 계정에서도 로그아웃하세요.</p>
+  </dialog>
+  <dialog id="import" aria-labelledby="import-title">
+    <div class="dialog-bar"><h2 id="import-title">파일로 보기</h2><button data-close aria-label="닫기"><i data-icon="close"></i></button></div>
+    <p>파일은 현재 탭에서만 읽습니다. Google 로그인 없이 확인할 때 사용하세요. 파일에 들어 있는 기간 그대로 표시합니다.</p>
+    <label class="pick">GA4 화면 조회수 CSV<input type="file" id="csv" accept=".csv,text/csv"></label>
+    <p class="fine">페이지 및 화면 보고서의 ‘페이지 제목 및 화면 이름’과 ‘조회수’ 열이 필요합니다.</p>
+    <label class="pick">받은 글 JSON<input type="file" id="json" accept=".json,application/json"></label>
+    <p class="fine">Firestore REST 조회 결과 배열 또는 category, text, created가 있는 글 배열을 지원합니다. 서비스 계정 키는 선택하지 마세요.</p>
+    <p id="file-error" role="alert"></p>
+    <button class="primary" id="open-files">선택한 파일 열기</button>
+  </dialog>
+</body>
+</html>
