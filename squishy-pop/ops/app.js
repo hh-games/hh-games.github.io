@@ -56,8 +56,9 @@ function context(post) {
 
 const presets=[1,7,28,90], maxDays=366, reports={users,rolling,revenue,minutes};
 const daysIn=d=>Math.round((Date.parse(d.endDate)-Date.parse(d.startDate))/86400000)+1;
-// 고정 일수 {days} 또는 직접 고른 {start,end}. 저장값도 같은 검사를 거친다.
+// 고정 일수 {days} 또는 직접 고른 {start,end}. end가 'now'면 조회할 때마다 오늘로 계산한다.
 function periodError({start,end}) {
+  if(end==='now') end=koreaDate();
   if(![start,end].every(d=>/^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)))) return '시작일과 종료일을 모두 고르세요.';
   if(start>end) return '시작일이 종료일보다 늦습니다.';
   if(end>koreaDate()) return '종료일은 오늘까지 고를 수 있습니다.';
@@ -67,17 +68,26 @@ function periodError({start,end}) {
 function readPeriod(value) {
   const n=typeof value==='number'?value:value?.days;
   if(presets.includes(n)) return {days:n};
-  return value?.start && !periodError(value) ? {start:value.start,end:value.end} : null;
+  if(!value?.start) return null;
+  // now 기간은 날마다 길어지므로 한도를 넘어도 버리지 않는다. datesOf에서 시작일을 당긴다.
+  const check=value.end==='now' && value.start<koreaDate() ? {start:koreaDate(),end:'now'} : value;
+  return /^\d{4}-\d\d-\d\d$/.test(value.start) && !periodError(check) ? {start:value.start,end:value.end} : null;
 }
-const datesOf=p=>p.days?range(p.days):{startDate:p.start,endDate:p.end};
+function datesOf(p) {
+  if(p.days) return range(p.days);
+  if(p.end!=='now') return {startDate:p.start,endDate:p.end};
+  const longest=range(maxDays);
+  return {startDate:p.start<longest.startDate?longest.startDate:p.start,endDate:longest.endDate};
+}
 const prefKey='squishy.ops.view.v1';
-let chosen=[...initial], focus=false;
+let chosen=[...initial], focus=false, keptPeriod=null;
 try {
   const saved=JSON.parse(localStorage.getItem(prefKey));
   if(Array.isArray(saved?.metrics)) chosen=Object.keys(metrics).filter(id=>saved.metrics.includes(id));
   focus=saved?.focus===true;
+  keptPeriod=readPeriod(saved?.period);
 } catch {}
-let period={days:28}, customOpen=false;
+let period=keptPeriod || {days:28}, customOpen=false;
 let mode='demo', dates=datesOf(period), days=daysIn(dates), metric='views', kind='all', category='all';
 let rankPage=0, postPage=0, moreBusy=false, session=null, expiryTimer, generation=0;
 let controller=new AbortController(), data={}, updated='', connecting=false;
@@ -136,7 +146,7 @@ function renderSummary() {
   }
 }
 function saveView() {
-  try {localStorage.setItem(prefKey,JSON.stringify({metrics:chosen,focus}));} catch {}
+  try {localStorage.setItem(prefKey,JSON.stringify({metrics:chosen,focus,period:keptPeriod}));} catch {}
 }
 function choose(ids) {
   chosen=Object.keys(metrics).filter(id=>ids.includes(id));
@@ -334,7 +344,7 @@ function render() {
   const noData=!data.views.rows && !data.posts.rows && !data.designs.rows;
   $('mode').textContent=demo?'미리보기':file?'로컬 파일':busy()?'조회 중':noData?'권한 확인':'Google 연결됨';
   $('mode').className='mode '+(demo?'':noData?'pending':'live');
-  $('range').textContent=file?'선택한 파일의 전체 기간':dates.startDate.replaceAll('-','.')+' – '+dates.endDate.replaceAll('-','.')+' · 한국 시간'+(updated?' · '+updated+' 조회':'');
+  $('range').textContent=file?'선택한 파일의 전체 기간':dates.startDate.replaceAll('-','.')+' – '+dates.endDate.replaceAll('-','.')+(period.end==='now'?' (now)':'')+' · 한국 시간'+(updated?' · '+updated+' 조회':'');
   $('bannertext').textContent=demo?'예시 데이터입니다. Google로 연결하면 이 브라우저에서 계정을 기억합니다. 공용 PC에서는 사용 후 연결을 종료하세요.'
     :file?'선택한 파일을 이 탭에서 보고 있습니다.':'Google에서 직접 불러옵니다. 사용을 마치면 연결을 종료하세요.';
   $('upload').hidden=!demo;
@@ -491,6 +501,8 @@ for(const [code,name] of Object.entries(lang)) $('language').add(new Option(name
 function setPeriod(next) {
   period=next;
   try {sessionStorage.setItem('squishy.ops.days',JSON.stringify(period));} catch {}
+  // 날짜를 고정한 기간은 이 탭에서만, 오늘까지 따라가는 기간은 다음 방문에도 쓴다.
+  if(period.days || period.end==='now') {keptPeriod=period;saveView();}
   reload();
 }
 for(const btn of document.querySelectorAll('[data-day]')) btn.onclick=()=>{
@@ -498,28 +510,34 @@ for(const btn of document.querySelectorAll('[data-day]')) btn.onclick=()=>{
   if(period.days===Number(btn.dataset.day)) return render();
   setPeriod({days:Number(btn.dataset.day)});
 };
-function fillCustom({startDate,endDate}) {
+function fillCustom({startDate,endDate},now=false) {
+  $('now').checked=$('to').disabled=now;
   $('from').value=startDate;$('to').value=endDate;
   $('from').max=$('to').max=koreaDate();
   $('custom-error').textContent='';
 }
 $('custom-open').onclick=()=>{
   customOpen=!customOpen;
-  fillCustom(dates);
+  fillCustom(dates,period.end==='now');
   render();
 };
 function applyCustom() {
-  const next={start:$('from').value,end:$('to').value}, message=periodError(next);
+  const next={start:$('from').value,end:$('now').checked?'now':$('to').value}, message=periodError(next);
   $('custom-error').textContent=message;
   if(!message) setPeriod(next);
 }
+$('now').onchange=()=>{
+  $('to').disabled=$('now').checked;
+  if($('now').checked) $('to').value=koreaDate();
+  applyCustom();
+};
 $('custom').onsubmit=event=>{event.preventDefault();applyCustom();};
 for(const btn of document.querySelectorAll('[data-quick]')) btn.onclick=()=>{
   const day=86400000, today=Date.parse(koreaDate()), iso=t=>new Date(t).toISOString().slice(0,10);
   const now=new Date(today), monday=today-(now.getUTCDay()+6)%7*day, first=n=>Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+n,1);
   const [start,end]={yesterday:[today-day,today-day],week:[monday,today],lastweek:[monday-7*day,monday-day],
     month:[first(0),today],lastmonth:[first(-1),first(0)-day]}[btn.dataset.quick];
-  fillCustom({startDate:iso(start),endDate:iso(end)});
+  fillCustom({startDate:iso(start),endDate:iso(end)},['week','month'].includes(btn.dataset.quick));
   applyCustom();
 };
 $('kpi-all').onclick=()=>choose(Object.keys(metrics));
@@ -564,6 +582,17 @@ window.addEventListener('storage',event=>{
   if((event.key===accountKey || event.key===null) && (session || connecting))
     end('다른 탭에서 계정 연결이 변경되었습니다.');
 });
+// 화면을 켜 둔 채 날짜가 바뀌면 오늘까지 보는 기간을 새 날짜로 다시 조회한다.
+function followToday() {
+  if(mode==='file' || connecting || resuming || moreBusy || document.hidden || document.querySelector('dialog[open]')) return;
+  const next=datesOf(period);
+  if(next.startDate===dates.startDate && next.endDate===dates.endDate) return;
+  reload();
+  if(period.end==='now' && $('now').checked) $('to').value=dates.endDate;
+  $('from').max=$('to').max=koreaDate();
+}
+setInterval(followToday,30000);
+document.addEventListener('visibilitychange',followToday);
 function checkExpiry() {
   if(waitingOnline || (session && Date.now()>=session.expires))renew();
 }

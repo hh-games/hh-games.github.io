@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#f6f7fb">
   <title>말랑놀이 | 운영 대시보드</title>
   <link rel="icon" href="../../img/squishy-pop/icon.png">
-  <link rel="stylesheet" href="dashboard.css?v=kpi1">
-  <script type="module" src="app.js?v=kpi1"></script>
+  <link rel="stylesheet" href="dashboard.css?v=now1">
+  <script type="module" src="app.js?v=now1"></script>
 
 </head>
 <body>
@@ -50,6 +50,7 @@
     <form id="custom" class="custom" aria-label="기간 직접 선택" hidden>
       <label>시작일<input type="date" id="from"></label>
       <label>종료일<input type="date" id="to"></label>
+      <label class="now" title="날짜가 바뀌면 종료일도 오늘로 바뀝니다"><input type="checkbox" id="now">now<span>항상 오늘까지</span></label>
       <button class="primary" type="submit">조회</button>
       <div class="chips"><button type="button" data-quick="yesterday">어제</button><button type="button" data-quick="week">이번 주</button><button type="button" data-quick="lastweek">지난주</button><button type="button" data-quick="month">이번 달</button><button type="button" data-quick="lastmonth">지난달</button></div>
       <p id="custom-error" role="alert"></p>
